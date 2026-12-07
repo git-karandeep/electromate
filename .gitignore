@@ -61,3 +61,6 @@ Desktop.ini
 
 # Miscellaneous caches
 .cache/
+
+# Vercel
+.vercel/
