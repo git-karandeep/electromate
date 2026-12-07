@@ -1,0 +1,144 @@
+.drawer-details-view {
+  flex: 1;
+  overflow: auto;
+  padding: 14px 20px 20px;
+}
+
+.checkout-error {
+  border: 1px solid #e8a33a;
+  background: color-mix(in srgb, #e8a33a 12%, var(--card));
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.back-link {
+  border: 0;
+  background: none;
+  color: var(--pb);
+  padding: 4px 0 12px;
+  font-weight: 700;
+}
+
+.checkout-layout {
+  display: grid;
+  gap: 18px;
+}
+
+.checkout-form {
+  display: grid;
+  gap: 14px;
+}
+
+.checkout-fields {
+  display: grid;
+  gap: 12px;
+}
+
+.form-field {
+  display: grid;
+  gap: 4px;
+}
+
+.form-field label {
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.form-field input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--ink);
+  padding: 10px 12px;
+}
+
+.form-field.invalid input {
+  border-color: #c0392b;
+}
+
+.field-hint,
+.field-error {
+  margin: 0;
+  font-size: 0.78rem;
+}
+
+.field-hint {
+  color: var(--nt);
+}
+
+.field-error {
+  color: #c0392b;
+}
+
+.honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.order-summary {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  background: var(--bg);
+}
+
+.order-summary h3 {
+  font-size: 1rem;
+  margin-bottom: 10px;
+}
+
+.order-summary ul,
+.order-confirmation ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+}
+
+.order-summary li,
+.order-summary p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 8px;
+  font-size: 0.88rem;
+}
+
+.summary-total {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.order-confirmation {
+  padding: 22px;
+  overflow: auto;
+}
+
+.order-confirmation h3 {
+  font-size: 1.35rem;
+  margin-bottom: 14px;
+}
+
+.confirmation-total {
+  font-weight: 800;
+  color: var(--ink);
+  margin: 14px 0;
+}
+
+@media (min-width: 760px) {
+  .cart-drawer:has(.drawer-details-view) {
+    width: min(760px, 100%);
+  }
+  .checkout-layout {
+    grid-template-columns: minmax(0, 1fr) 260px;
+    align-items: start;
+  }
+}

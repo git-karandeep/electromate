@@ -1,0 +1,21 @@
+{
+  "name": "Electromate",
+  "short_name": "Electromate",
+  "description": "We Make Life Happier.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7FBFE",
+  "theme_color": "#28638F",
+  "icons": [
+    {
+      "src": "/assets/images/electromate-logo-256.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/images/electromate-logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
