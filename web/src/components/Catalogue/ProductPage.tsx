@@ -1,7 +1,7 @@
 import { CATEGORIES, productPricePaise, type Product } from '@electromate/shared';
-import { productArtSvg } from '../../data/art';
 import { formatPaise } from '../../lib/format';
 import { iconSvgMarkup } from '../Icon';
+import { ProductImage } from '../ProductImage';
 
 export function ProductPage({ product }: { product: Product }) {
   const category = CATEGORIES[product.categoryId];
@@ -9,7 +9,9 @@ export function ProductPage({ product }: { product: Product }) {
   return (
     <div className="product-page-inner">
       <small>{category?.name}</small>
-      <div className="product-art" dangerouslySetInnerHTML={{ __html: productArtSvg(product.artKey) }} />
+      <div className="product-art">
+        <ProductImage image={product.image} artKey={product.artKey} alt={product.name} />
+      </div>
       <h3>{product.name}</h3>
       <p>{product.description}</p>
       <div className="product-buy-row">

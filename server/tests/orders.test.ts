@@ -52,8 +52,8 @@ describe('orders API', () => {
     expect(response.body.orderNumber).toMatch(/^EM-\d{8}-[A-Z2-9]{5}$/);
     expect(response.body.status).toBe('placed');
     expect(response.body.currency).toBe('INR');
-    expect(response.body.subtotalPaise).toBe(112900);
-    expect(response.body.totalPaise).toBe(112900);
+    expect(response.body.subtotalPaise).toBe(2962900);
+    expect(response.body.totalPaise).toBe(2962900);
     expect(response.body.lookupToken).toBeTruthy();
 
     const count = created.db.prepare('SELECT COUNT(*) AS count FROM orders').get() as { count: number };
@@ -65,8 +65,8 @@ describe('orders API', () => {
   it('ignores client-supplied prices and totals', async () => {
     const body = { ...validBody(), subtotalPaise: 1, totalPaise: 1, currency: 'USD' };
     const response = await request(created.app).post('/api/orders').set('Idempotency-Key', key()).send(body).expect(201);
-    expect(response.body.subtotalPaise).toBe(112900);
-    expect(response.body.totalPaise).toBe(112900);
+    expect(response.body.subtotalPaise).toBe(2962900);
+    expect(response.body.totalPaise).toBe(2962900);
     expect(response.body.currency).toBe('INR');
   });
 
@@ -75,9 +75,9 @@ describe('orders API', () => {
     fs.rmSync(databaseFile, { force: true });
     created = createApp({ databaseFile, enableRateLimit: false, config: { shippingRate: 0.1, taxRate: 0.05 } });
     const response = await request(created.app).post('/api/orders').set('Idempotency-Key', key()).send(validBody()).expect(201);
-    expect(response.body.shippingPaise).toBe(11290);
-    expect(response.body.taxPaise).toBe(5645);
-    expect(response.body.totalPaise).toBe(129835);
+    expect(response.body.shippingPaise).toBe(296290);
+    expect(response.body.taxPaise).toBe(148145);
+    expect(response.body.totalPaise).toBe(3407335);
   });
 
   it('rejects validation errors with field messages', async () => {
@@ -145,7 +145,7 @@ describe('orders API', () => {
     created.db.close();
     const reopened = createApp({ databaseFile, enableRateLimit: false });
     const products = reopened.db.prepare('SELECT COUNT(*) AS count FROM products').get() as { count: number };
-    expect(products.count).toBe(12);
+    expect(products.count).toBe(17);
     reopened.db.close();
     created = createApp({ databaseFile, enableRateLimit: false });
   });

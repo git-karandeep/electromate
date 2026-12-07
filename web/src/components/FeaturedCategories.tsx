@@ -1,6 +1,6 @@
 import { CATEGORIES, PRODUCTS } from '@electromate/shared';
-import { ProductArt } from '../data/art';
 import { requestCatalogueCategory } from '../lib/catalogueEvents';
+import { ProductImage } from './ProductImage';
 
 export function FeaturedCategories() {
   const openCategory = (index: number) => {
@@ -19,7 +19,7 @@ export function FeaturedCategories() {
             const firstProduct = PRODUCTS.find((product) => product.categoryId === category.id);
             return (
               <button key={category.id} type="button" onClick={() => openCategory(index)}>
-                {firstProduct ? <ProductArt id={firstProduct.artKey} /> : null}
+                {firstProduct ? <ProductImage image={firstProduct.image} artKey={firstProduct.artKey} alt="" sizes="170px" /> : null}
                 <span>{category.name}</span>
               </button>
             );

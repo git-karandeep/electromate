@@ -1,32 +1,39 @@
 # Electromate Authoritative Reference Data
 
-This file is extracted from `specs/electromate-spec-kit-prompt.md` and is authoritative for downstream specification, planning, analysis, implementation, and review.
+This file is extracted from `specs/electromate-spec-kit-prompt.md` and is authoritative for downstream specification, planning, analysis, implementation, and review. Product catalogue rows in Appendix A are synchronized with `shared/src/data/products.ts`.
 
 # Appendix A – Data (authoritative)
 
 **Categories (index → name)**
 0 Servo Products · 1 Uninterruptible Power Supply (UPS) · 2 Constant Voltage Transformer (CVT) · 3 Voltage Stabilizer (Voltage Regulator) · 4 Batteries · 5 Data Center Power Solution (800V DC)
 
-**Products** (id, category, name, description, price INR, availability, art key)
+**Products** (17 items: id, category, name, description, price INR, availability, art key, image base)
 
-| id | cat | name | description | price | availability | art |
-|---|---|---|---|---|---|---|
-| 0 | 0 | Servo Motor 750W | Precise closed-loop motion control with a high-resolution encoder. | 420 | In stock | servo |
-| 1 | 0 | Servo Drive AC 400V | Compact drive with fast response for industrial automation. | 310 | In stock | servo |
-| 2 | 1 | Online UPS 1 kVA | Double-conversion backup that keeps sensitive devices clean and running. | 289 | In stock | ups |
-| 3 | 1 | Rack UPS 3 kVA | Rack-mount online UPS with hot-swappable batteries. | 749 | Only 5 left | ups |
-| 4 | 2 | CVT 1 kVA | Ferroresonant transformer that holds output steady through voltage swings. | 199 | In stock | cvt |
-| 5 | 2 | CVT 5 kVA | Heavy-duty constant voltage supply for labs and machinery. | 460 | In stock | cvt |
-| 6 | 3 | Voltage Stabilizer 2 kVA | Automatic regulation protects home appliances from surges and dips. | 149 | In stock | stab |
-| 7 | 3 | Voltage Regulator 10 kVA | Servo-controlled regulator for shops, clinics and small plants. | 520 | Only 3 left | stab |
-| 8 | 4 | Deep-Cycle Battery 12V 100Ah | Sealed maintenance-free battery for UPS and solar storage. | 169 | In stock | batt |
-| 9 | 4 | LiFePO4 Battery 48V | Long-life lithium pack with built-in battery management. | 890 | In stock | batt |
-| 10 | 5 | 800V DC Power Shelf | High-efficiency rack power for next-generation data center loads. | 12900 | Made to order | dc |
-| 11 | 5 | 800V DC Distribution Cabinet | Safe, scalable DC distribution for AI and cloud facilities. | 18500 | Made to order | dc |
+| id | cat | name | description | price | availability | art | image base |
+|---|---|---|---|---|---|---|---|
+| 0 | 0 | Servo Motor 750W | Precise closed-loop motion control with a high-resolution encoder. | 14420 | In stock | servo | SERVO/EM-3PSRV |
+| 1 | 0 | Servo Drive AC 400V | Compact drive with fast response for industrial automation. | 5310 | In stock | servo | SERVO/EM-SRV5K |
+| 2 | 1 | Online UPS 600VA | Double-conversion backup that keeps sensitive devices clean and running. | 789 | In stock | ups | UPS/EM-I600 |
+| 3 | 1 | Rack UPS 800VA | Rack-mount online UPS with hot-swappable batteries. | 1249 | Only 5 left | ups | UPS/EM-I800 |
+| 4 | 1 | Rack UPS 1800VA | Rack-mount online UPS with hot-swappable batteries. | 1749 | Only 5 left | ups | UPS/EM-IB800 |
+| 5 | 1 | Rack UPS Battery Bundle | Rack-mount online UPS with hot-swappable batteries. | 5749 | Only 5 left | ups | UPS/EM_BUNDLE |
+| 6 | 2 | CVT 1 kVA | Ferroresonant transformer that holds output steady through voltage swings. | 2199 | In stock | cvt | CVT/EM-CV500 |
+| 7 | 2 | CVT 300VA | Heavy-duty constant voltage supply for labs and machinery. | 460 | In stock | cvt | CVT/EM-3CH |
+| 8 | 3 | Voltage Stabilizer 500VA | Automatic regulation protects home appliances from surges and dips. | 549 | In stock | stab | STAB/EM-SL05 |
+| 9 | 3 | Voltage Regulator 1 kVA | Servo-controlled regulator for shops, clinics and small plants. | 820 | Only 3 left | stab | STAB/EM-S4AL |
+| 10 | 3 | Voltage Regulator 2 kVA | Servo-controlled regulator for shops, clinics and small plants. | 820 | Only 3 left | stab | STAB/EM-S4AC-S5SP |
+| 11 | 3 | Voltage Regulator 700VA | Servo-controlled regulator for shops, clinics and small plants. | 890 | Only 3 left | stab | STAB/EM-SL1-SL2 |
+| 12 | 4 | Deep-Cycle Battery B90 | Sealed maintenance-free battery for UPS and solar storage. | 1169 | In stock | batt | BATT/EM-B90 |
+| 13 | 4 | Tubular Battery B165 | Long-life lithium pack with built-in battery management. | 890 | In stock | batt | BATT/EM-BT165 |
+| 14 | 4 | Tubular Battery B180 | Long-life lithium pack with built-in battery management. | 890 | In stock | batt | BATT/EM-BT180 |
+| 15 | 5 | 800V DC Power Shelf | High-efficiency rack power for next-generation data center loads. | 150000 | Made to order | dc | — |
+| 16 | 5 | 800V DC Distribution Cabinet | Safe, scalable DC distribution for AI and cloud facilities. | 150000 | Made to order | dc | — |
 
-Price format: `₹` + en-US grouping + two decimals (e.g. ₹12,900.00). Availability dot is green only for exactly "In stock", otherwise amber.
+Price format: `₹` + en-US grouping + two decimals (e.g. ₹14,420.00). Availability dot is green only for exactly "In stock", otherwise amber.
 
-**Product page layout (top to bottom):** category label (secondary blue, bold, small) → illustration panel (flex-grow, radius 18px, radial gradient white → #EAF4FA, art at 78% width) → product name (h3, obsidian, clamp 1rem–1.4rem) → description (clamp .72rem–.9rem) → row: price (bold, primary blue, clamp 1.1rem–1.5rem), availability, round 42px add button (primary blue, hover electric blue + scale 1.08) → page number (small, 60% opacity). Page number for product i is i + 2. Pages are white (#fff) with inset shadow `inset 0 0 40px rgba(40,99,143,.08)`; text colour stays #344454 even in dark mode.
+Responsive image contract: for image base `DIRECTORY/SKU`, render `/assets/images/products/DIRECTORY/SKU_512.jpg` as `src`; use `/assets/images/products/DIRECTORY/SKU_256.jpg 256w, /assets/images/products/DIRECTORY/SKU_512.jpg 512w` as `srcSet`; sizes are `(max-width: 640px) 72vw, (max-width: 1024px) 34vw, 260px`; width and height are 512; alt text is the product name. An em dash means `image` is null, so the product renders its vector art key instead (currently only the two 800V DC products).
+
+**Product page layout (top to bottom):** category label (secondary blue, bold, small) → media panel (flex-grow, radius 18px, radial gradient white → #EAF4FA; responsive image or fallback vector art at 86% width, full panel height, `object-fit: contain`) → product name (h3, obsidian, clamp 1rem–1.4rem) → description (clamp .72rem–.9rem) → row: price (bold, primary blue, clamp 1.1rem–1.5rem), availability, round 42px add button (primary blue, hover electric blue + scale 1.08) → page number (small, 60% opacity). Page number for product i is i + 2. Pages are white (#fff) with inset shadow `inset 0 0 40px rgba(40,99,143,.08)`; text colour stays #344454 even in dark mode.
 
 **Cover (hard page):** gradient 160deg #101820 → #28638F, logo at 80% width, h3 "Product Catalogue", text "Smart electronics for everyday happiness." (#cfe6f5).
 **Back cover (hard page):** same gradient; h3 "We Make Life Happier."; text "Thank you for browsing."
@@ -69,7 +76,7 @@ body{font-family:"Avenir Next","Segoe UI",system-ui,sans-serif; color:var(--nt);
   - Reliable Products – "Tested before they reach you, backed after they do." (shield with check)
   - Customer Satisfaction – "Friendly support and easy returns, always." (smile in circle)
 - **Brand statement:** padding 110px 20px, vertical gradient transparent → light blue → transparent, centred h2 "We Make Life Happier." in primary blue, `clamp(2.2rem,7vw,4.6rem)`.
-- **Footer (id="contact"):** background obsidian, text #9fb6c7, padding 54px 0 28px, radius `40px 40px 0 0`. Four auto-fit columns: logo (44px) + "Modern electronics for everyday happiness."; Explore (Home, Products, Categories, About Us); Contact (email, phone, address placeholders from config); Follow (four 38px circular outlined icons: Facebook, Instagram, X, YouTube). Bottom bar with top border `#22313f`: "© {year} Electromate. All rights reserved." left; "Privacy Policy · Terms and Conditions" right. Link hover colour electric blue.
+- **Footer (id="contact"):** background obsidian, text #9fb6c7, padding 54px 0 28px, radius `40px 40px 0 0`. Four auto-fit columns: logo (44px) + "Modern electronics for everyday happiness."; Explore (Home, Products, Categories, About Us); Contact (email, phone, address placeholders from config); Follow (four 38px circular outlined icons: Facebook, Instagram, X, LinkedIn). Bottom bar with top border `#22313f`: "© {year} Electromate. All rights reserved." left; "Privacy Policy · Terms and Conditions" right. Link hover colour electric blue.
 - **Cart drawer:** fixed right, width min(420px,100%), card background, slide transform .35s, overlay rgba(16,24,32,.5) fade .3s, `role="dialog"` with `aria-label="Shopping cart"`, aria-hidden toggled. Header "Your cart" + close button; scrollable list; each line is a 3-column grid (64px thumbnail with 14px radius light-blue panel and art at 80%, name bold + unit price + quantity buttons 26px round, Remove link in #c0392b underlined); footer shows "Subtotal" and amount (bold), full-width pill Checkout button (primary blue, hover secondary blue) and a centred status message line. Checkout is disabled when the cart is empty; otherwise it switches the drawer to the details view (Appendix E).
 
 # Appendix D – Product illustrations (inline SVG, viewBox 0 0 200 200)
@@ -87,7 +94,7 @@ dc:`<rect x="46" y="20" width="108" height="160" rx="10" fill="${D}"/><g fill="#
 };
 ```
 
-Featured-category cards use the art key of their first product (servo, ups, cvt, stab, batt, dc).
+Featured-category cards use the first product in each category. They render that product's responsive image when available and fall back to its vector art key otherwise (servo, ups, cvt, stab, batt, dc).
 
 ---
 
@@ -174,8 +181,8 @@ CREATE INDEX idx_items_order ON order_items (order_id);
 ```json
 {
   "orderNumber": "EM-20261206-7KQ4M", "lookupToken": "(returned on create only)", "status": "placed", "currency": "INR",
-  "items": [ { "productId": 2, "name": "Online UPS 1 kVA", "unitPricePaise": 28900, "quantity": 1, "lineTotalPaise": 28900 } ],
-  "subtotalPaise": 28900, "shippingPaise": 0, "taxPaise": 0, "totalPaise": 28900, "createdAt": "2026-12-06T12:00:00.000Z"
+  "items": [ { "productId": 2, "name": "Online UPS 600VA", "unitPricePaise": 78900, "quantity": 1, "lineTotalPaise": 78900 } ],
+  "subtotalPaise": 78900, "shippingPaise": 0, "taxPaise": 0, "totalPaise": 78900, "createdAt": "2026-12-06T12:00:00.000Z"
 }
 ```
 

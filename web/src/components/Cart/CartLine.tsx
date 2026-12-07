@@ -1,7 +1,7 @@
 import type { Product } from '@electromate/shared';
 import { productPricePaise } from '@electromate/shared';
-import { ProductArt } from '../../data/art';
 import { formatPaise } from '../../lib/format';
+import { ProductImage } from '../ProductImage';
 
 export function CartLine({
   product,
@@ -17,7 +17,7 @@ export function CartLine({
   return (
     <div className="cart-line">
       <div className="cart-thumb">
-        <ProductArt id={product.artKey} />
+        <ProductImage image={product.image} artKey={product.artKey} sizes="64px" alt={product.name} />
       </div>
       <div>
         <b>{product.name}</b>

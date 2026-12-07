@@ -84,7 +84,7 @@ Online payment processing, user accounts, search results, admin or back-office s
 Review the spec for gaps. Use these decisions instead of asking me, and record them in the spec's Clarifications section:
 - Currency: INR display "$1,234.00" (en-US), configurable in src/config/site.ts.
 - Copyright year is computed at runtime; contact email/phone/address are placeholders in src/config/site.ts (hello@electromate.in, +91 00000 00000, "Address placeholder, India").
-- Social icons (Facebook, Instagram, X, YouTube) link to "#" until real URLs are provided.
+- Social icons (Facebook, Instagram, X, LinkedIn) link to "#" until real URLs are provided.
 - Privacy Policy and Terms links are "#" placeholders.
 - Fullscreen button uses the Fullscreen API and fails silently where unsupported.
 - Checkout takes no online payment; orders are saved with status "placed" and Electromate arranges payment offline. Shipping and tax are 0 by default and configurable on the server (SHIPPING_RATE, TAX_RATE).
@@ -261,7 +261,7 @@ body{font-family:"Avenir Next","Segoe UI",system-ui,sans-serif; color:var(--nt);
   - Reliable Products – "Tested before they reach you, backed after they do." (shield with check)
   - Customer Satisfaction – "Friendly support and easy returns, always." (smile in circle)
 - **Brand statement:** padding 110px 20px, vertical gradient transparent → light blue → transparent, centred h2 "We Make Life Happier." in primary blue, `clamp(2.2rem,7vw,4.6rem)`.
-- **Footer (id="contact"):** background obsidian, text #9fb6c7, padding 54px 0 28px, radius `40px 40px 0 0`. Four auto-fit columns: logo (44px) + "Modern electronics for everyday happiness."; Explore (Home, Products, Categories, About Us); Contact (email, phone, address placeholders from config); Follow (four 38px circular outlined icons: Facebook, Instagram, X, YouTube). Bottom bar with top border `#22313f`: "© {year} Electromate. All rights reserved." left; "Privacy Policy · Terms and Conditions" right. Link hover colour electric blue.
+- **Footer (id="contact"):** background obsidian, text #9fb6c7, padding 54px 0 28px, radius `40px 40px 0 0`. Four auto-fit columns: logo (44px) + "Modern electronics for everyday happiness."; Explore (Home, Products, Categories, About Us); Contact (email, phone, address placeholders from config); Follow (four 38px circular outlined icons: Facebook, Instagram, X, LinkedIn). Bottom bar with top border `#22313f`: "© {year} Electromate. All rights reserved." left; "Privacy Policy · Terms and Conditions" right. Link hover colour electric blue.
 - **Cart drawer:** fixed right, width min(420px,100%), card background, slide transform .35s, overlay rgba(16,24,32,.5) fade .3s, `role="dialog"` with `aria-label="Shopping cart"`, aria-hidden toggled. Header "Your cart" + close button; scrollable list; each line is a 3-column grid (64px thumbnail with 14px radius light-blue panel and art at 80%, name bold + unit price + quantity buttons 26px round, Remove link in #c0392b underlined); footer shows "Subtotal" and amount (bold), full-width pill Checkout button (primary blue, hover secondary blue) and a centred status message line. Checkout is disabled when the cart is empty; otherwise it switches the drawer to the details view (Appendix E).
 
 # Appendix D – Product illustrations (inline SVG, viewBox 0 0 200 200)

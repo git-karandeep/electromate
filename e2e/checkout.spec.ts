@@ -5,14 +5,14 @@ test('browse, persist cart, and complete checkout', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'ELECTROMATE' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Voltage Stabilizer (Voltage Regulator)' }).first().click();
-  await expect(page.getByText('Voltage Stabilizer 2 kVA').first()).toBeVisible({ timeout: 10000 });
-  await page.getByRole('button', { name: 'Add Voltage Stabilizer 2 kVA to cart' }).click();
+  await expect(page.getByText('Voltage Stabilizer 500VA').first()).toBeVisible({ timeout: 10000 });
+  await page.getByRole('button', { name: 'Add Voltage Stabilizer 500VA to cart' }).click();
   await page.getByRole('button', { name: 'Open cart' }).click();
-  await expect(page.getByText('Voltage Stabilizer 2 kVA')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Shopping cart' }).getByText('Voltage Stabilizer 500VA')).toBeVisible();
 
   await page.reload();
   await page.getByRole('button', { name: 'Open cart' }).click();
-  await expect(page.getByText('Voltage Stabilizer 2 kVA')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Shopping cart' }).getByText('Voltage Stabilizer 500VA')).toBeVisible();
 
   await page.getByRole('button', { name: 'Checkout' }).click();
   await page.getByLabel('Full name').fill('Asha Example');

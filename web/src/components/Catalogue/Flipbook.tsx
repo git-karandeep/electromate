@@ -4,7 +4,7 @@ import { PRODUCTS } from '@electromate/shared';
 import type { PageFlip } from 'page-flip';
 import { useCart } from '../../context/CartContext';
 import { useFullscreen } from '../../hooks/useFullscreen';
-import { activeCategoryForPage } from '../../lib/pageLabel';
+import { activeCategoryForPage, firstPageForCategory } from '../../lib/pageLabel';
 import { CATALOGUE_CATEGORY_EVENT } from '../../lib/catalogueEvents';
 import { iconSvgMarkup } from '../Icon';
 import { BackCover } from './BackCover';
@@ -137,7 +137,9 @@ export function Flipbook() {
   }, []);
 
   const goToCategory = useCallback((categoryIndex: number) => {
-    flipRef.current?.flip(1 + categoryIndex * 2);
+    const firstProductIndex = PRODUCTS.findIndex((product) => product.categoryId === categoryIndex);
+    if (firstProductIndex === -1) return;
+    flipRef.current?.flip(1 + firstProductIndex);
   }, []);
 
   useEffect(() => {

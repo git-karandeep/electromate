@@ -6,7 +6,7 @@ const socialIcon = (label: string): IconName => {
   if (label === 'Facebook') return 'facebook';
   if (label === 'Instagram') return 'instagram';
   if (label === 'X') return 'x';
-  return 'youtube';
+  return 'linkedin';
 };
 
 export function Footer() {

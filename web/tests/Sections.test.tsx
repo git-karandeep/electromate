@@ -5,6 +5,7 @@ import { BrandStatement } from '../src/components/BrandStatement';
 import { FeaturedCategories } from '../src/components/FeaturedCategories';
 import { WhyElectromate } from '../src/components/WhyElectromate';
 import { Footer } from '../src/components/layout/Footer';
+import { siteConfig } from '../src/config/site';
 import { CATALOGUE_CATEGORY_EVENT } from '../src/lib/catalogueEvents';
 
 describe('marketing and category sections', () => {
@@ -65,14 +66,14 @@ describe('marketing and category sections', () => {
     expect(screen.getByRole('heading', { name: 'We Make Life Happier.' })).toBeInTheDocument();
   });
 
-  it('renders footer contact placeholders, social placeholders, legal placeholders, and runtime copyright year', () => {
+  it('renders footer contact details, social links, legal placeholders, and runtime copyright year', () => {
     render(<Footer />);
-    expect(screen.getByRole('link', { name: 'hello@electromate.in' })).toHaveAttribute('href', 'mailto:hello@electromate.in');
-    expect(screen.getByRole('link', { name: '+91 00000 00000' })).toHaveAttribute('href', 'tel:+910000000000');
-    expect(screen.getByText('Address placeholder, India')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: siteConfig.contact.email })).toHaveAttribute('href', `mailto:${siteConfig.contact.email}`);
+    expect(screen.getByRole('link', { name: siteConfig.contact.phone })).toHaveAttribute('href', `tel:${siteConfig.contact.phone.replace(/\s/g, '')}`);
+    expect(screen.getByText(siteConfig.contact.address)).toBeInTheDocument();
 
-    for (const label of ['Facebook', 'Instagram', 'X', 'YouTube']) {
-      expect(screen.getByRole('link', { name: label })).toHaveAttribute('href', '#');
+    for (const item of siteConfig.socialLinks) {
+      expect(screen.getByRole('link', { name: item.label })).toHaveAttribute('href', item.href);
     }
     expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '#');
     expect(screen.getByRole('link', { name: 'Terms and Conditions' })).toHaveAttribute('href', '#');

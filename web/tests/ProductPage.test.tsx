@@ -74,18 +74,18 @@ describe('ProductPage', () => {
   });
 
   it('renders authoritative product copy, INR price, artwork, and availability', () => {
-    const product = PRODUCTS[6];
+    const product = PRODUCTS[8];
     if (!product) throw new Error('Missing stabilizer fixture');
     render(<ProductPage product={product} />);
 
     expect(screen.getByText('Voltage Stabilizer (Voltage Regulator)')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Voltage Stabilizer 2 kVA' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Voltage Stabilizer 500VA' })).toBeInTheDocument();
     expect(screen.getByText('Automatic regulation protects home appliances from surges and dips.')).toBeInTheDocument();
-    expect(screen.getByText('₹149.00')).toBeInTheDocument();
+    expect(screen.getByText('₹549.00')).toBeInTheDocument();
     expect(screen.getByText('In stock')).toBeInTheDocument();
-    expect(screen.getByText('8')).toBeInTheDocument();
-    expect(document.querySelector('.product-art svg')).not.toBeNull();
-    expect(screen.getByRole('button', { name: 'Add Voltage Stabilizer 2 kVA to cart' })).toBeInTheDocument();
+    expect(screen.getByText('10')).toBeInTheDocument();
+    expect(document.querySelector('.product-art img, .product-art svg')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Add Voltage Stabilizer 500VA to cart' })).toBeInTheDocument();
   });
 
   it('uses the exact green and amber availability indicator colors', () => {
@@ -118,18 +118,18 @@ describe('ProductPage', () => {
 
     const stabilizerTab = screen.getByRole('button', { name: 'Voltage Stabilizer (Voltage Regulator)' });
     fireEvent.click(stabilizerTab);
-    expect(flip.flipCalls).toEqual([7]);
-    expect(flip.currentPage).toBe(7);
+    expect(flip.flipCalls).toEqual([9]);
+    expect(flip.currentPage).toBe(9);
 
     vi.useFakeTimers();
     try {
-      const addButton = screen.getByRole('button', { name: 'Add Voltage Stabilizer 2 kVA to cart' });
+      const addButton = screen.getByRole('button', { name: 'Add Voltage Stabilizer 500VA to cart' });
       fireEvent.pointerDown(addButton);
       fireEvent.mouseDown(addButton);
       fireEvent.click(addButton);
 
-      expect(flip.currentPage).toBe(7);
-      expect(flip.flipCalls).toEqual([7]);
+      expect(flip.currentPage).toBe(9);
+      expect(flip.flipCalls).toEqual([9]);
       expect(addButton).toHaveClass('ok');
       expect(screen.getByLabelText('1 cart items')).toBeInTheDocument();
 

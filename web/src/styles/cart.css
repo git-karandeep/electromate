@@ -71,9 +71,17 @@
   place-items: center;
 }
 
-.cart-thumb svg {
-  width: 80%;
-  height: 80%;
+.cart-thumb img,
+.cart-thumb [role='img'] {
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+}
+
+.cart-thumb [role='img'] svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .cart-line b {

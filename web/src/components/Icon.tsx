@@ -17,7 +17,7 @@ export type IconName =
   | 'facebook'
   | 'instagram'
   | 'x'
-  | 'youtube';
+  | 'linkedin';
 
 const paths: Record<IconName, JSX.Element> = {
   search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>,
@@ -36,7 +36,7 @@ const paths: Record<IconName, JSX.Element> = {
   facebook: <path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z" />,
   instagram: <><rect x="4" y="4" width="16" height="16" rx="5" /><circle cx="12" cy="12" r="3.5" /></>,
   x: <path d="m5 5 14 14M19 5 5 19" />,
-  youtube: <><rect x="3" y="6" width="18" height="12" rx="4" /><path d="m10 9.5 5 2.5-5 2.5z" /></>,
+  linkedin: <><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4V8h4v1a6 6 0 0 1 2-1z" /><rect x="2" y="9" width="4" height="12" /><circle cx="4" cy="4" r="2" /></>,
 };
 
 export function Icon({ name, ...props }: { name: IconName } & SVGProps<SVGSVGElement>) {

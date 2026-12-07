@@ -74,7 +74,7 @@ describe('Flipbook interactions and failure handling', () => {
       swipeDistance: 25,
     });
     expect(instance.loadFromHTML).toHaveBeenCalledTimes(1);
-    expect(instance.loadFromHTML.mock.calls[0]?.[0]).toHaveLength(14);
+    expect(instance.loadFromHTML.mock.calls[0]?.[0]).toHaveLength(19);
   });
 
   it('wires previous/next controls, arrow keys, and category jumps to the flipbook', async () => {
@@ -93,7 +93,7 @@ describe('Flipbook interactions and failure handling', () => {
     expect(instance.flipPrev).toHaveBeenCalledTimes(2);
 
     await user.click(screen.getByRole('button', { name: CATEGORIES[3]!.name }));
-    expect(instance.flip).toHaveBeenCalledWith(7);
+    expect(instance.flip).toHaveBeenCalledWith(9);
   });
 
   it('fails silently when fullscreen is unsupported and keeps catalogue controls available', async () => {

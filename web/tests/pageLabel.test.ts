@@ -3,21 +3,26 @@ import { activeCategoryForPage, pageLabel, progressPercent } from '../src/lib/pa
 
 describe('page labels', () => {
   it('labels cover and back cover', () => {
-    expect(pageLabel(0, 14)).toBe('Cover');
-    expect(pageLabel(13, 14)).toBe('Back cover');
+    expect(pageLabel(0, 19)).toBe('Cover');
+    expect(pageLabel(18, 19)).toBe('Back cover');
   });
 
   it('labels spreads and final single product page', () => {
-    expect(pageLabel(1, 14)).toBe('Pages 2–3');
-    expect(pageLabel(11, 14)).toBe('Pages 12–13');
-    expect(pageLabel(12, 14)).toBe('Page 13');
+    expect(pageLabel(1, 19)).toBe('Pages 2–3');
+    expect(pageLabel(11, 19)).toBe('Pages 12–13');
+    expect(pageLabel(17, 19)).toBe('Page 18');
   });
 
   it('computes progress and active category', () => {
-    expect(progressPercent(0, 14)).toBeCloseTo(100 / 14);
-    expect(activeCategoryForPage(1, 14)).toBe(0);
-    expect(activeCategoryForPage(12, 14)).toBe(5);
-    expect(activeCategoryForPage(0, 14)).toBeNull();
-    expect(activeCategoryForPage(13, 14)).toBeNull();
+    expect(progressPercent(0, 19)).toBeCloseTo(100 / 19);
+    expect(activeCategoryForPage(1, 19)).toBe(0);
+    expect(activeCategoryForPage(3, 19)).toBe(1);
+    expect(activeCategoryForPage(7, 19)).toBe(2);
+    expect(activeCategoryForPage(9, 19)).toBe(3);
+    expect(activeCategoryForPage(13, 19)).toBe(4);
+    expect(activeCategoryForPage(16, 19)).toBe(5);
+    expect(activeCategoryForPage(17, 19)).toBe(5);
+    expect(activeCategoryForPage(0, 19)).toBeNull();
+    expect(activeCategoryForPage(18, 19)).toBeNull();
   });
 });
