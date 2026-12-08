@@ -6,7 +6,7 @@ Update the existing React application to support automated Vercel production dep
 ## Functional Requirements
 
 ### 1. Vercel Deployment
-- Configure Vercel integration with the existing GitHub repository.
+- Configure Vercel (Vercel.json) integration with the existing GitHub repository.
 - Deploy automatically on successful pushes to `main`.
 - Configure production environment variables securely.
 - Preserve existing application architecture and functionality.
