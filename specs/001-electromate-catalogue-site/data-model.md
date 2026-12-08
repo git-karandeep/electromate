@@ -87,7 +87,7 @@ The request never includes shopper-supplied prices or totals.
 The database file location is configured through `DATABASE_FILE`. Generated database files and SQLite journal/WAL/SHM sidecar files must remain excluded from version control; repository-local custom paths must also remain untracked.
 
 ### ProductRow
-Schema fields: `id`, `category_id`, `name`, `description`, `price_paise`, `availability`, `art_key`. On boot the server upserts the sixteen shared products so SQLite is the pricing authority.
+Schema fields: `id`, `category_id`, `name`, `description`, `price_paise`, `availability`, `art_key`. On boot the server upserts the sixteen shared products so SQLite is the pricing authority. Obsolete product rows are removed when no order item references them; any row retained only for historical referential integrity is not part of the current catalogue and cannot be ordered.
 
 ### OrderRow
 | Field | Rules |

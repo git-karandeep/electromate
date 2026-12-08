@@ -88,10 +88,14 @@ describe('orders API', () => {
     expect(response.body.fields['customer.email']).toBeTruthy();
   });
 
-  it('returns 422 for an unknown product', async () => {
-    const body = { ...validBody(), items: [{ productId: 999, quantity: 1 }] };
+  it('returns 422 for a stale row of the removed catalogue product', async () => {
+    created.db.prepare(`
+      INSERT INTO products (id, category_id, name, description, price_paise, availability, art_key)
+      VALUES (16, 5, '800V DC Distribution Cabinet', 'Removed catalogue product', 15000000, 'Made to order', 'dc')
+    `).run();
+    const body = { ...validBody(), items: [{ productId: 16, quantity: 1 }] };
     const response = await request(created.app).post('/api/orders').set('Idempotency-Key', key()).send(body).expect(422);
-    expect(response.body).toEqual({ error: 'unknown_product', productId: 999 });
+    expect(response.body).toEqual({ error: 'unknown_product', productId: 16 });
   });
 
   it('returns the same order for a repeated key/body and no duplicate row', async () => {
@@ -141,11 +145,17 @@ describe('orders API', () => {
     expect(itemCount.count).toBe(0);
   });
 
-  it('applies migrations idempotently when the same database is reopened', () => {
+  it('applies migrations idempotently and removes an obsolete unreferenced product when reopened', () => {
+    created.db.prepare(`
+      INSERT INTO products (id, category_id, name, description, price_paise, availability, art_key)
+      VALUES (16, 5, '800V DC Distribution Cabinet', 'Removed catalogue product', 15000000, 'Made to order', 'dc')
+    `).run();
     created.db.close();
     const reopened = createApp({ databaseFile, enableRateLimit: false });
     const products = reopened.db.prepare('SELECT COUNT(*) AS count FROM products').get() as { count: number };
+    const obsolete = reopened.db.prepare('SELECT id FROM products WHERE id = 16').get();
     expect(products.count).toBe(16);
+    expect(obsolete).toBeUndefined();
     reopened.db.close();
     created = createApp({ databaseFile, enableRateLimit: false });
   });

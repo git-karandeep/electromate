@@ -72,6 +72,9 @@ export const createOrdersRouter = (db: Database.Database, config: ServerConfig):
 
       const productStatement = db.prepare('SELECT id, name, price_paise FROM products WHERE id = ?');
       const lines = orderRequest.items.map((item) => {
+        if (!PRODUCTS.some((currentProduct) => currentProduct.id === item.productId)) {
+          return { unknownProductId: item.productId } as const;
+        }
         const product = productStatement.get(item.productId) as ProductRow | undefined;
         if (!product) return { unknownProductId: item.productId } as const;
         const lineTotalPaise = product.price_paise * item.quantity;

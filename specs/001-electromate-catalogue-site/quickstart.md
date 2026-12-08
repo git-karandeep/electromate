@@ -75,7 +75,7 @@ Expected outcome:
 2. Confirm the hero cycles through the ten authoritative wordforms and settles on `ELECTROMATE` unless reduced motion is enabled.
 3. Use Products navigation and confirm the flipbook cover appears.
 4. Select the fourth category tab, `Voltage Stabilizer (Voltage Regulator)`.
-5. Add `Voltage Stabilizer 2 kVA` without turning the page.
+5. Add `Voltage Stabilizer 500VA` without turning the page.
 6. Open the cart and increase quantity to 2.
 7. Reload the page and confirm quantity remains 2.
 8. Checkout with valid details from [the API contract](contracts/orders-api.md).
