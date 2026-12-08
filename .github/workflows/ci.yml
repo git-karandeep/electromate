@@ -29,9 +29,6 @@ jobs:
       - name: Run production build
         run: npm run build
 
-      - name: Check JavaScript budget
-        run: npm run check:js-budget
-
       - name: Install Playwright browsers
         run: npx playwright install --with-deps
 

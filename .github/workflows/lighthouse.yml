@@ -35,12 +35,12 @@ jobs:
       # Step 6: Start a local server in background
       - name: Start Server
         run: |
-          npx serve dist -l 3000 &
+          npx --yes serve web/dist -l 3000 &
           sleep 5
 
       # Step 7: Run Lighthouse CI
       - name: Run Lighthouse CI
-        run: lhci autorun
+        run: lhci autorun --collect.url=http://localhost:3000 --upload.target=temporary-public-storage
         env:
           LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
           LHCI_BUILD_CONTEXT: 'pr'
