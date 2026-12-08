@@ -75,7 +75,7 @@ pricing and persistence authority.
 ## Product, Data, and Technical Constraints
 
 The production target is the Electromate marketing site at `https://electromate.in`. The catalogue
-MUST contain exactly six categories in the specified order and twelve products matching the
+MUST contain exactly six categories in the specified order and sixteen products matching the
 authoritative reference data until real catalogue data replaces those placeholders. All catalogue
 prices are placeholder values until authoritative commercial data is supplied.
 

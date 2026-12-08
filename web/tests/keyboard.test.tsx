@@ -39,7 +39,7 @@ vi.mock('page-flip', () => {
     }
 
     flipNext(): void {
-      this.emit(Math.min(13, this.currentPage + 1));
+      this.emit(Math.min(17, this.currentPage + 1));
     }
 
     flipPrev(): void {

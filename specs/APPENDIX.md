@@ -7,7 +7,7 @@ This file is extracted from `specs/electromate-spec-kit-prompt.md` and is author
 **Categories (index → name)**
 0 Servo Products · 1 Uninterruptible Power Supply (UPS) · 2 Constant Voltage Transformer (CVT) · 3 Voltage Stabilizer (Voltage Regulator) · 4 Batteries · 5 Data Center Power Solution (800V DC)
 
-**Products** (17 items: id, category, name, description, price INR, availability, art key, image base)
+**Products** (16 items: id, category, name, description, price INR, availability, art key, image base)
 
 | id | cat | name | description | price | availability | art | image base |
 |---|---|---|---|---|---|---|---|
@@ -27,11 +27,10 @@ This file is extracted from `specs/electromate-spec-kit-prompt.md` and is author
 | 13 | 4 | Tubular Battery B165 | Long-life lithium pack with built-in battery management. | 890 | In stock | batt | BATT/EM-BT165 |
 | 14 | 4 | Tubular Battery B180 | Long-life lithium pack with built-in battery management. | 890 | In stock | batt | BATT/EM-BT180 |
 | 15 | 5 | 800V DC Power Shelf | High-efficiency rack power for next-generation data center loads. | 150000 | Made to order | dc | — |
-| 16 | 5 | 800V DC Distribution Cabinet | Safe, scalable DC distribution for AI and cloud facilities. | 150000 | Made to order | dc | — |
 
 Price format: `₹` + en-US grouping + two decimals (e.g. ₹14,420.00). Availability dot is green only for exactly "In stock", otherwise amber.
 
-Responsive image contract: for image base `DIRECTORY/SKU`, render `/assets/images/products/DIRECTORY/SKU_512.jpg` as `src`; use `/assets/images/products/DIRECTORY/SKU_256.jpg 256w, /assets/images/products/DIRECTORY/SKU_512.jpg 512w` as `srcSet`; sizes are `(max-width: 640px) 72vw, (max-width: 1024px) 34vw, 260px`; width and height are 512; alt text is the product name. An em dash means `image` is null, so the product renders its vector art key instead (currently only the two 800V DC products).
+Responsive image contract: for image base `DIRECTORY/SKU`, render `/assets/images/products/DIRECTORY/SKU_512.jpg` as `src`; use `/assets/images/products/DIRECTORY/SKU_256.jpg 256w, /assets/images/products/DIRECTORY/SKU_512.jpg 512w` as `srcSet`; sizes are `(max-width: 640px) 72vw, (max-width: 1024px) 34vw, 260px`; width and height are 512; alt text is the product name. An em dash means `image` is null, so the product renders its vector art key instead (currently only the 800V DC Power Shelf).
 
 **Product page layout (top to bottom):** category label (secondary blue, bold, small) → media panel (flex-grow, radius 18px, radial gradient white → #EAF4FA; responsive image or fallback vector art at 86% width, full panel height, `object-fit: contain`) → product name (h3, obsidian, clamp 1rem–1.4rem) → description (clamp .72rem–.9rem) → row: price (bold, primary blue, clamp 1.1rem–1.5rem), availability, round 42px add button (primary blue, hover electric blue + scale 1.08) → page number (small, 60% opacity). Page number for product i is i + 2. Pages are white (#fff) with inset shadow `inset 0 0 40px rgba(40,99,143,.08)`; text colour stays #344454 even in dark mode.
 

@@ -19,7 +19,7 @@
 **Purpose**: Shared data, styling tokens, validation, database, API shell, and app shell required by all stories.
 
 - [ ] T007 Create typed categories from Appendix A in `shared/data/categories.ts`
-- [ ] T008 Create the twelve typed products from Appendix A in `shared/data/products.ts`
+- [ ] T008 Create the sixteen typed products from Appendix A in `shared/data/products.ts`
 - [ ] T009 Create order and API types in `shared/types/order.ts`
 - [ ] T010 Create shared checkout validation using the exact constraints "name 2-100 chars; email valid format, max 254, stored lowercase; phone 7-15 digits after removing spaces, dashes, brackets, with an optional leading +; addressLine1 3-120; addressLine2 0-120; city 2-80; state 2-80; postalCode 3-10 letters, digits, spaces or dashes; country 2-80; note 0-500" and "items: 1-20 entries, productId an existing id, quantity integer 1-99, duplicate product ids rejected" in `shared/validation/order.ts`
 - [ ] T011 Create design tokens, base accessibility styles, dark mode, reduced-motion rules, and doodle background in `web/src/styles/tokens.css` and `web/src/styles/base.css`
@@ -74,7 +74,7 @@
 
 - [ ] T032 [US4] Integrate add-to-cart event delegation and 1.1-second green check feedback in `web/src/components/Catalogue/Flipbook.tsx` and `web/src/components/Catalogue/ProductPage.tsx`
 - [ ] T033 [US4] Implement exact availability colors: green only for exactly `In stock`, amber otherwise, in `web/src/components/Catalogue/ProductPage.tsx` and `web/src/styles/catalogue.css`
-- [ ] T034 [US4] Verify all twelve product records and category mappings render exactly from shared data in `web/src/components/Catalogue/Catalogue.tsx`
+- [ ] T034 [US4] Verify all sixteen product records and category mappings render exactly from shared data in `web/src/components/Catalogue/Catalogue.tsx`
 
 **Checkpoint**: Product discovery converts into cart additions without disrupting browsing.
 
@@ -212,7 +212,7 @@
 - [ ] T074 Perform manual accessibility, dark-mode, reduced-motion, keyboard, and responsive validation according to `specs/001-electromate-catalogue-site/quickstart.md`
 - [ ] T075 Measure built-preview Lighthouse performance/accessibility/best-practices/SEO and document results plus any remediation in `README.md`
 - [X] T081 Add FR-070 database persistence ignore requirement coverage: verify `.gitignore` excludes generated SQLite database, journal, WAL, and SHM files; document custom `DATABASE_FILE` version-control handling in `specs/001-electromate-catalogue-site/quickstart.md`; ensure `.env` is untracked
-- [X] T082 [P] Create authoritative catalogue-data conformance tests for exact category order and all twelve product ids, category assignments, names, descriptions, INR prices, availability labels, artwork keys, and paise conversion in `web/tests/catalogueData.test.ts`
+- [X] T082 [P] Create authoritative catalogue-data conformance tests for exact category order and all sixteen product ids, category assignments, names, descriptions, INR prices, availability labels, artwork keys, and paise conversion in `web/tests/catalogueData.test.ts`
 - [X] T083 [P] Create flipbook initialization, input, and failure tests covering explicit mouse/touch page-turn configuration, swipe distance, keyboard arrows, previous/next controls, category jumps, fullscreen unsupported failure, and exact loading-failure copy in `web/tests/Flipbook.test.tsx`
 - [X] T084 [P] Extend server honeypot coverage in `server/tests/orders.test.ts` to prove fake-looking success shape and that neither orders nor order items are persisted
 

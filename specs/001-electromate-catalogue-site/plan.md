@@ -26,7 +26,7 @@ Build Electromate's premium single-page marketing, flipbook catalogue, persisten
 
 **Constraints**: WCAG 2.2 AA, one `h1`, keyboard-complete operation, reduced-motion support, integer-paise money, idempotent order creation, atomic order persistence, no client-side pricing authority, no third-party embedded content
 
-**Scale/Scope**: One public single-page experience, six categories, twelve products, local cart, checkout form, three API endpoints, transactional order storage
+**Scale/Scope**: One public single-page experience, six categories, sixteen products, local cart, checkout form, three API endpoints, transactional order storage
 
 ## Constitution Check
 

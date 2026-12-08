@@ -4,7 +4,7 @@ import { PRODUCTS } from '@electromate/shared';
 import type { PageFlip } from 'page-flip';
 import { useCart } from '../../context/CartContext';
 import { useFullscreen } from '../../hooks/useFullscreen';
-import { activeCategoryForPage, firstPageForCategory } from '../../lib/pageLabel';
+import { activeCategoryForPage } from '../../lib/pageLabel';
 import { CATALOGUE_CATEGORY_EVENT } from '../../lib/catalogueEvents';
 import { iconSvgMarkup } from '../Icon';
 import { BackCover } from './BackCover';

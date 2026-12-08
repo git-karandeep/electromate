@@ -188,14 +188,14 @@ A visitor can use the complete experience on desktop, tablet, and mobile; in lig
 - **FR-011**: The hero word sequence and timing MUST match the authoritative reference data.
 - **FR-012**: Visitors requesting reduced motion MUST see a static hero wordmark with no shuffle loop.
 - **FR-013**: The catalogue MUST be an interactive magazine-style flipbook and MUST remain the centerpiece of the product experience.
-- **FR-014**: The flipbook MUST contain a cover, six category spreads with two products per category, and a back cover in the authoritative product order.
+- **FR-014**: The flipbook MUST contain a cover, sixteen product pages grouped by the six categories in authoritative order, and a back cover.
 - **FR-015**: The catalogue MUST contain exactly these categories in this order: Servo Products; Uninterruptible Power Supply (UPS); Constant Voltage Transformer (CVT); Voltage Stabilizer (Voltage Regulator); Batteries; Data Center Power Solution (800V DC).
-- **FR-016**: The catalogue MUST contain exactly the twelve authoritative products, names, descriptions, prices, availability labels, and illustrations from the reference data.
+- **FR-016**: The catalogue MUST contain exactly the sixteen authoritative products, names, descriptions, prices, availability labels, and illustrations from the reference data.
 - **FR-017**: Visitors MUST be able to turn catalogue pages by page-edge click or tap, drag or swipe, previous/next controls, and left/right arrow keys.
 - **FR-018**: The catalogue MUST display page numbering in the specified cover, spread, page, and back-cover format.
 - **FR-019**: The catalogue MUST display a progress indicator reflecting current browsing position.
 - **FR-020**: The catalogue MUST provide fullscreen viewing through the Fullscreen API where supported and MUST fail silently without disrupting the experience where unsupported.
-- **FR-021**: Six category controls MUST jump directly to their corresponding catalogue spreads and expose the active category.
+- **FR-021**: Six category controls MUST jump directly to the first catalogue page in their corresponding category and expose the active category.
 - **FR-022**: On narrow screens, the catalogue MUST adapt to a single-page portrait browsing mode.
 - **FR-023**: If the interactive catalogue cannot load, the visitor MUST see the message "The catalogue could not load. Check your connection and refresh."
 - **FR-024**: Each product page MUST show category label, product illustration, name, short description, price, availability, and a round add-to-cart action.
@@ -249,7 +249,7 @@ A visitor can use the complete experience on desktop, tablet, and mobile; in lig
 ### Key Entities *(include if feature involves data)*
 
 - **Product**: A purchasable catalogue item with identifier, category, name, description, display price, availability state, and illustrative artwork.
-- **Category**: A named product grouping with a defined order, illustrative artwork, and exactly two associated products in the initial catalogue.
+- **Category**: A named product grouping with a defined order, illustrative artwork, and the authoritative uneven number of associated products in the initial catalogue.
 - **Cart**: The shopper's local collection of intended purchases before checkout, including line items, total quantity, and subtotal.
 - **Cart Line Item**: A product and quantity selected by the shopper, with unit price and line subtotal derived from authoritative product data.
 - **Customer Details**: Contact and delivery information required to fulfil an order, including optional secondary address and order note.
@@ -261,7 +261,7 @@ A visitor can use the complete experience on desktop, tablet, and mobile; in lig
 
 ### Measurable Outcomes
 
-- **SC-001**: 100% of the six required categories and twelve required products match the authoritative names, ordering, copy, prices, availability labels, and artwork assignments.
+- **SC-001**: 100% of the six required categories and sixteen required products match the authoritative names, ordering, copy, prices, availability labels, and artwork assignments.
 - **SC-002**: 100% of catalogue navigation methods—edge activation, drag or swipe, previous/next controls, arrow keys, category jumps, and fullscreen where supported—successfully change or preserve position as specified.
 - **SC-003**: A shopper can complete the path from product selection to successful order confirmation in under 3 minutes when using valid details.
 - **SC-004**: 100% of cart contents and quantities persist correctly across a page reload on the same browser when storage is available and uncorrupted.

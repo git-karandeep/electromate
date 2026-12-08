@@ -199,16 +199,6 @@ export const PRODUCTS: readonly Product[] = [
     artKey: 'dc',
     image: null,
   },
-  {
-    id: 16,
-    categoryId: 5,
-    name: '800V DC Distribution Cabinet',
-    description: 'Safe, scalable DC distribution for AI and cloud facilities.',
-    price: 150000,
-    availability: 'Made to order',
-    artKey: 'dc',
-    image: null,
-  },
 ] as const;
 
 export const productPricePaise = (product: Pick<Product, 'price'>): number => Math.round(product.price * 100);

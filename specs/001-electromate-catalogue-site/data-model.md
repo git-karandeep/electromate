@@ -12,22 +12,22 @@
 | `name` | string | Exact Appendix A category name |
 | `artKey` | string | Artwork key of first product in category |
 
-Relationships: one category has exactly two initial products. Category `i` opens zero-based flipbook page index `1 + 2*i` (see Flipbook Page Model).
+Relationships: categories contain uneven product counts in authoritative Appendix A order. Each category opens the zero-based flipbook page containing its first product (see Flipbook Page Model).
 
 ### Flipbook Page Model
 
 Flipbook positions are **zero-based page indexes**; labels use one-based sheet numbers where the cover is sheet 1. These rules are normative for `web/src/lib/pageLabel.ts`, `Flipbook.tsx`, `CategoryTabs.tsx`, and `FlipControls.tsx`.
 
-- 14 pages total: index 0 is the cover, indexes 1-12 are the twelve products in authoritative Appendix A order, index 13 is the back cover.
-- Category `i` (0-5) jumps to page index `1 + 2*i` via `flip(1 + 2*i)`. Example: category 0 opens index 1, labelled sheet 2.
-- Label rules: index 0 → `Cover`; the last index → `Back cover`; otherwise `Pages {i+1}-{i+2}`, or `Page {i+1}` when the second sheet would be the back cover (index 12 → `Page 13`).
+- 18 pages total: index 0 is the cover, indexes 1-16 are the sixteen products in authoritative Appendix A order, index 17 is the back cover.
+- Category `i` (0-5) jumps to `1 + j`, where `j` is the zero-based position of the first product whose `categoryId` is `i`. Example: category 0 opens index 1, labelled sheet 2; category 5 opens index 16.
+- Label rules: index 0 → `Cover`; the last index → `Back cover`; otherwise `Pages {i+1}-{i+2}`, or `Page {i+1}` when the second sheet would be the back cover (index 16 → `Page 17`).
 - Progress width = `(i+1) / total * 100%`, updated on the flip event.
-- Active category = `floor((i-1) / 2)` for `0 < i < total-1`; no category is active on the cover or back cover.
+- Active category is the `categoryId` of the product shown at index `i` for `0 < i < total-1`; no category is active on the cover or back cover.
 
 ### Product
 | Field | Type | Rules |
 |---|---|---|
-| `id` | integer `0-11` | Stable authoritative order |
+| `id` | integer `0-15` | Stable authoritative order |
 | `categoryId` | integer `0-5` | Must reference a category |
 | `name` | string | Exact Appendix A name |
 | `description` | string | Exact Appendix A copy |
@@ -87,7 +87,7 @@ The request never includes shopper-supplied prices or totals.
 The database file location is configured through `DATABASE_FILE`. Generated database files and SQLite journal/WAL/SHM sidecar files must remain excluded from version control; repository-local custom paths must also remain untracked.
 
 ### ProductRow
-Schema fields: `id`, `category_id`, `name`, `description`, `price_paise`, `availability`, `art_key`. On boot the server upserts the twelve shared products so SQLite is the pricing authority.
+Schema fields: `id`, `category_id`, `name`, `description`, `price_paise`, `availability`, `art_key`. On boot the server upserts the sixteen shared products so SQLite is the pricing authority.
 
 ### OrderRow
 | Field | Rules |

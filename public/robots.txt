@@ -1,8 +1,4 @@
 User-agent: *
-Disallow: /private/
-Allow: /private/public-doc.html
-
-User-agent: Googlebot
 Allow: /
 
 Sitemap: https://electromate.in/sitemap.xml

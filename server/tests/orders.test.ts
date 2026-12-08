@@ -145,7 +145,7 @@ describe('orders API', () => {
     created.db.close();
     const reopened = createApp({ databaseFile, enableRateLimit: false });
     const products = reopened.db.prepare('SELECT COUNT(*) AS count FROM products').get() as { count: number };
-    expect(products.count).toBe(17);
+    expect(products.count).toBe(16);
     reopened.db.close();
     created = createApp({ databaseFile, enableRateLimit: false });
   });

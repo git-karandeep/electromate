@@ -38,7 +38,6 @@ const expectedProducts = [
   { id: 13, categoryId: 4, name: 'Tubular Battery B165', description: lithiumDescription, price: 890, availability: 'In stock', artKey: 'batt' },
   { id: 14, categoryId: 4, name: 'Tubular Battery B180', description: lithiumDescription, price: 890, availability: 'In stock', artKey: 'batt' },
   { id: 15, categoryId: 5, name: '800V DC Power Shelf', description: 'High-efficiency rack power for next-generation data center loads.', price: 150000, availability: 'Made to order', artKey: 'dc' },
-  { id: 16, categoryId: 5, name: '800V DC Distribution Cabinet', description: 'Safe, scalable DC distribution for AI and cloud facilities.', price: 150000, availability: 'Made to order', artKey: 'dc' },
 ] as const;
 
 describe('authoritative catalogue data', () => {
@@ -47,8 +46,8 @@ describe('authoritative catalogue data', () => {
     expect(CATEGORIES).toEqual(expectedCategories);
   });
 
-  it('matches all seventeen catalogue products exactly', () => {
-    expect(PRODUCTS).toHaveLength(17);
+  it('matches all sixteen catalogue products exactly', () => {
+    expect(PRODUCTS).toHaveLength(16);
     expect(PRODUCTS).toMatchObject(expectedProducts);
   });
 
@@ -65,9 +64,9 @@ describe('authoritative catalogue data', () => {
     }
   });
 
-  it('renders the 800V DC products with vector art only because their image is null', () => {
+  it('renders the 800V DC product with vector art only because its image is null', () => {
     const dcProducts = PRODUCTS.filter((product) => product.categoryId === 5);
-    expect(dcProducts).toHaveLength(2);
+    expect(dcProducts).toHaveLength(1);
     for (const product of dcProducts) {
       expect(product.image).toBeNull();
       expect(product.artKey).toBe('dc');
@@ -75,8 +74,8 @@ describe('authoritative catalogue data', () => {
   });
 
   it('keeps sequential products in ordered categories', () => {
-    expect(PRODUCTS.map((product) => product.id)).toEqual(Array.from({ length: 17 }, (_, index) => index));
-    expect(PRODUCTS.map((product) => product.categoryId)).toEqual([0, 0, 1, 1, 1, 1, 2, 2, 3, 3, 3, 3, 4, 4, 4, 5, 5]);
+    expect(PRODUCTS.map((product) => product.id)).toEqual(Array.from({ length: 16 }, (_, index) => index));
+    expect(PRODUCTS.map((product) => product.categoryId)).toEqual([0, 0, 1, 1, 1, 1, 2, 2, 3, 3, 3, 3, 4, 4, 4, 5]);
   });
 
   it('converts every authoritative INR display price to integer paise', () => {
