@@ -20,7 +20,7 @@ describe('cart reducer', () => {
   it('hydrates safely and drops invalid or outdated products', () => {
     const state = cartReducer({ items: [] }, { type: 'hydrate', items: [
       { productId: 0, quantity: 2 },
-      { productId: 999, quantity: 3 },
+      { productId: 16, quantity: 3 },
       { productId: 1, quantity: 0 },
     ]});
     expect(state.items).toEqual([{ productId: 0, quantity: 2 }]);

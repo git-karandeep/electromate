@@ -94,7 +94,7 @@ describe('Flipbook interactions and failure handling', () => {
 
     const expectedCategoryPages = [1, 3, 7, 9, 13, 16];
     for (const [categoryIndex, expectedPage] of expectedCategoryPages.entries()) {
-      await user.click(screen.getByRole('button', { name: CATEGORIES[categoryIndex]!.name }));
+      fireEvent.click(screen.getByRole('button', { name: CATEGORIES[categoryIndex]!.name }));
       expect(instance.flip).toHaveBeenLastCalledWith(expectedPage);
     }
   });

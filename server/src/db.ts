@@ -59,8 +59,16 @@ const upsertProducts = (db: ElectromateDatabase): void => {
       availability = excluded.availability,
       art_key = excluded.art_key
   `);
+  const currentIds = PRODUCTS.map((product) => product.id);
+  const idPlaceholders = currentIds.map(() => '?').join(', ');
+  const deleteObsolete = db.prepare(`
+    DELETE FROM products
+    WHERE id NOT IN (${idPlaceholders})
+      AND id NOT IN (SELECT product_id FROM order_items)
+  `);
 
   db.transaction(() => {
+    deleteObsolete.run(...currentIds);
     for (const product of PRODUCTS) {
       statement.run({ ...product, pricePaise: productPricePaise(product) });
     }
