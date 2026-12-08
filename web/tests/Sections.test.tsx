@@ -77,6 +77,6 @@ describe('marketing and category sections', () => {
     }
     expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '#');
     expect(screen.getByRole('link', { name: 'Terms and Conditions' })).toHaveAttribute('href', '#');
-    expect(screen.getByText(`© ${new Date().getFullYear()} Electromate. All rights reserved.`)).toBeInTheDocument();
+    expect(screen.getByText(`© 2007-${new Date().getFullYear()} Electromate. All rights reserved.`)).toBeInTheDocument();
   });
 });

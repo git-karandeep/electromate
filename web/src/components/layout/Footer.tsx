@@ -42,7 +42,7 @@ export function Footer() {
         </div>
       </div>
       <div className="wrap copyright-bar">
-        <span>© {year} Electromate. All rights reserved.</span>
+        <span>© 2007-{year} Electromate. All rights reserved.</span>
         <span>
           <a href="#">Privacy Policy</a> · <a href="#">Terms and Conditions</a>
         </span>

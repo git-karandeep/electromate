@@ -215,6 +215,7 @@
 - [X] T082 [P] Create authoritative catalogue-data conformance tests for exact category order and all sixteen product ids, category assignments, names, descriptions, INR prices, availability labels, artwork keys, and paise conversion in `web/tests/catalogueData.test.ts`
 - [X] T083 [P] Create flipbook initialization, input, and failure tests covering explicit mouse/touch page-turn configuration, swipe distance, keyboard arrows, previous/next controls, category jumps, fullscreen unsupported failure, and exact loading-failure copy in `web/tests/Flipbook.test.tsx`
 - [X] T084 [P] Extend server honeypot coverage in `server/tests/orders.test.ts` to prove fake-looking success shape and that neither orders nor order items are persisted
+- [X] T085 Migrate server persistence from `better-sqlite3` to native `node:sqlite` `DatabaseSync`, implement savepoint-backed transactions, remove external SQLite driver dependencies, require Node.js 22.13+, and verify rollback/idempotency in `server/src/db.ts`, `server/src/routes/orders.ts`, `server/tests/orders.test.ts`, package manifests, and active planning artifacts
 
 ## Dependencies & Execution Order
 

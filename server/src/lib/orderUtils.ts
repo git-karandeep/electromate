@@ -26,6 +26,48 @@ export interface OrderItemRow {
   line_total_paise: number;
 }
 
+const requiredNumber = (row: Record<string, unknown>, field: string): number => {
+  const value = row[field];
+  if (typeof value !== 'number' || !Number.isFinite(value)) throw new Error(`Database row field ${field} is not a number`);
+  return value;
+};
+
+const requiredString = (row: Record<string, unknown>, field: string): string => {
+  const value = row[field];
+  if (typeof value !== 'string') throw new Error(`Database row field ${field} is not a string`);
+  return value;
+};
+
+const nullableString = (row: Record<string, unknown>, field: string): string | null => {
+  const value = row[field];
+  if (value === null) return null;
+  if (typeof value !== 'string') throw new Error(`Database row field ${field} is not a nullable string`);
+  return value;
+};
+
+export const toOrderRow = (row: Record<string, unknown>): OrderRow => ({
+  id: requiredNumber(row, 'id'),
+  order_number: requiredString(row, 'order_number'),
+  lookup_token_hash: requiredString(row, 'lookup_token_hash'),
+  idempotency_key: nullableString(row, 'idempotency_key'),
+  request_hash: nullableString(row, 'request_hash'),
+  status: requiredString(row, 'status') as OrderResponse['status'],
+  currency: requiredString(row, 'currency'),
+  subtotal_paise: requiredNumber(row, 'subtotal_paise'),
+  shipping_paise: requiredNumber(row, 'shipping_paise'),
+  tax_paise: requiredNumber(row, 'tax_paise'),
+  total_paise: requiredNumber(row, 'total_paise'),
+  created_at: requiredString(row, 'created_at'),
+});
+
+export const toOrderItemRow = (row: Record<string, unknown>): OrderItemRow => ({
+  product_id: requiredNumber(row, 'product_id'),
+  product_name: requiredString(row, 'product_name'),
+  unit_price_paise: requiredNumber(row, 'unit_price_paise'),
+  quantity: requiredNumber(row, 'quantity'),
+  line_total_paise: requiredNumber(row, 'line_total_paise'),
+});
+
 export const sha256 = (value: string): string => createHash('sha256').update(value).digest('hex');
 
 export const canonicalJson = (value: unknown): string => {

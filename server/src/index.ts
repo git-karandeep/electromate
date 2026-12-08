@@ -10,8 +10,10 @@ const server = app.listen(config.port, () => {
 
 const shutdown = () => {
   server.close(() => {
-    db.close();
-    process.exit(0);
+    void db.close().then(
+      () => process.exit(0),
+      () => process.exit(1),
+    );
   });
 };
 

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { loadConfig, type ServerConfig } from './config.js';
 import { openDatabase, type ElectromateDatabase } from './db.js';
 import { createOrdersRouter } from './routes/orders.js';
+import { asyncHandler } from './lib/asyncHandler.js';
 
 export interface AppOptions {
   databaseFile?: string;
@@ -22,7 +23,11 @@ export interface CreatedApp {
 
 export const createApp = (options: AppOptions = {}): CreatedApp => {
   const config: ServerConfig = { ...loadConfig(), ...options.config };
-  const db = openDatabase(options.databaseFile || config.databaseFile);
+  const db = openDatabase({
+    databaseFile: options.databaseFile || config.databaseFile,
+    databaseUrl: config.databaseUrl,
+    databaseAuthToken: config.databaseAuthToken,
+  });
   const app = express();
 
   if (config.trustProxy) app.set('trust proxy', 1);
@@ -88,9 +93,10 @@ export const createApp = (options: AppOptions = {}): CreatedApp => {
     next();
   });
 
-  app.get('/api/health', (_req, res) => {
+  app.get('/api/health', asyncHandler(async (_req, res) => {
+    await db.execute('SELECT 1');
     res.json({ status: 'ok' });
-  });
+  }));
   app.use('/api', createOrdersRouter(db, config));
 
   const currentDirectory = path.dirname(fileURLToPath(import.meta.url));

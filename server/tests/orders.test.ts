@@ -4,7 +4,6 @@ import path from 'node:path';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createApp, type CreatedApp } from '../src/app.js';
-import { withTransaction } from '../src/db.js';
 
 const key = () => crypto.randomUUID();
 const validBody = () => ({
@@ -38,8 +37,8 @@ describe('orders API', () => {
     created = createApp({ databaseFile, enableRateLimit: false });
   });
 
-  afterEach(() => {
-    created.db.close();
+  afterEach(async () => {
+    await created.db.close();
     fs.rmSync(directory, { recursive: true, force: true });
   });
 
@@ -57,8 +56,8 @@ describe('orders API', () => {
     expect(response.body.totalPaise).toBe(2962900);
     expect(response.body.lookupToken).toBeTruthy();
 
-    const count = created.db.prepare('SELECT COUNT(*) AS count FROM orders').get() as { count: number };
-    const itemCount = created.db.prepare('SELECT COUNT(*) AS count FROM order_items').get() as { count: number };
+    const count = (await created.db.execute('SELECT COUNT(*) AS count FROM orders')).rows[0] as unknown as { count: number };
+    const itemCount = (await created.db.execute('SELECT COUNT(*) AS count FROM order_items')).rows[0] as unknown as { count: number };
     expect(count.count).toBe(1);
     expect(itemCount.count).toBe(2);
   });
@@ -72,7 +71,7 @@ describe('orders API', () => {
   });
 
   it('calculates proportional shipping and tax rates in integer paise', async () => {
-    created.db.close();
+    await created.db.close();
     fs.rmSync(databaseFile, { force: true });
     created = createApp({ databaseFile, enableRateLimit: false, config: { shippingRate: 0.1, taxRate: 0.05 } });
     const response = await request(created.app).post('/api/orders').set('Idempotency-Key', key()).send(validBody()).expect(201);
@@ -90,10 +89,10 @@ describe('orders API', () => {
   });
 
   it('returns 422 for a stale row of the removed catalogue product', async () => {
-    created.db.prepare(`
+    await created.db.execute(`
       INSERT INTO products (id, category_id, name, description, price_paise, availability, art_key)
       VALUES (16, 5, '800V DC Distribution Cabinet', 'Removed catalogue product', 15000000, 'Made to order', 'dc')
-    `).run();
+    `);
     const body = { ...validBody(), items: [{ productId: 16, quantity: 1 }] };
     const response = await request(created.app).post('/api/orders').set('Idempotency-Key', key()).send(body).expect(422);
     expect(response.body).toEqual({ error: 'unknown_product', productId: 16 });
@@ -106,7 +105,7 @@ describe('orders API', () => {
     const second = await request(created.app).post('/api/orders').set('Idempotency-Key', idempotencyKey).send(body).expect(200);
     expect(second.body.orderNumber).toBe(first.body.orderNumber);
     expect(second.body.lookupToken).toBeUndefined();
-    const count = created.db.prepare('SELECT COUNT(*) AS count FROM orders').get() as { count: number };
+    const count = (await created.db.execute('SELECT COUNT(*) AS count FROM orders')).rows[0] as unknown as { count: number };
     expect(count.count).toBe(1);
   });
 
@@ -140,35 +139,38 @@ describe('orders API', () => {
     expect(response.body.items).toHaveLength(1);
     expect(response.body.totalPaise).toBeGreaterThan(0);
 
-    const count = created.db.prepare('SELECT COUNT(*) AS count FROM orders').get() as { count: number };
-    const itemCount = created.db.prepare('SELECT COUNT(*) AS count FROM order_items').get() as { count: number };
+    const count = (await created.db.execute('SELECT COUNT(*) AS count FROM orders')).rows[0] as unknown as { count: number };
+    const itemCount = (await created.db.execute('SELECT COUNT(*) AS count FROM order_items')).rows[0] as unknown as { count: number };
     expect(count.count).toBe(0);
     expect(itemCount.count).toBe(0);
   });
 
-  it('rolls back every write when a transaction operation fails', () => {
-    expect(() =>
-      withTransaction(created.db, () => {
-        created.db.prepare(`
-          INSERT INTO products (id, category_id, name, description, price_paise, availability, art_key)
-          VALUES (99, 5, 'Rollback Probe', 'Rollback probe', 100, 'In stock', 'dc')
-        `).run();
-        throw new Error('forced rollback');
-      }),
-    ).toThrow('forced rollback');
+  it('rolls back every write when a transaction operation fails', async () => {
+    await expect(
+      created.db.batch([
+        {
+          sql: `
+            INSERT INTO products (id, category_id, name, description, price_paise, availability, art_key)
+            VALUES (99, 5, 'Rollback Probe', 'Rollback probe', 100, 'In stock', 'dc')
+          `,
+        },
+        { sql: 'INSERT INTO missing_table VALUES (1)' },
+      ], 'write'),
+    ).rejects.toThrow();
 
-    expect(created.db.prepare('SELECT id FROM products WHERE id = 99').get()).toBeUndefined();
+    const probe = await created.db.execute('SELECT id FROM products WHERE id = 99');
+    expect(probe.rows).toHaveLength(0);
   });
 
-  it('applies migrations idempotently and removes an obsolete unreferenced product when reopened', () => {
-    created.db.prepare(`
+  it('applies migrations idempotently and removes an obsolete unreferenced product when reopened', async () => {
+    await created.db.execute(`
       INSERT INTO products (id, category_id, name, description, price_paise, availability, art_key)
       VALUES (16, 5, '800V DC Distribution Cabinet', 'Removed catalogue product', 15000000, 'Made to order', 'dc')
-    `).run();
-    created.db.close();
+    `);
+    await created.db.close();
     const reopened = createApp({ databaseFile, enableRateLimit: false });
-    const products = reopened.db.prepare('SELECT COUNT(*) AS count FROM products').get() as { count: number };
-    const obsolete = reopened.db.prepare('SELECT id FROM products WHERE id = 16').get();
+    const products = (await reopened.db.execute('SELECT COUNT(*) AS count FROM products')).rows[0] as unknown as { count: number };
+    const obsolete = (await reopened.db.execute('SELECT id FROM products WHERE id = 16')).rows[0];
     expect(products.count).toBe(16);
     expect(obsolete).toBeUndefined();
     reopened.db.close();
@@ -187,7 +189,7 @@ describe('rate limiting', () => {
       }
       await request(limited.app).post('/api/orders').set('Idempotency-Key', key()).send(body).expect(429);
     } finally {
-      limited.db.close();
+      await limited.db.close();
       fs.rmSync(directory, { recursive: true, force: true });
     }
   }, 20000);
