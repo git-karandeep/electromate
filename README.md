@@ -20,7 +20,7 @@ Implement the Electromate catalogue site as a production React SPA with:
 The project is an npm workspaces monorepo with three packages:
 
 - **`web`** — React + Vite frontend SPA
-- **`server`** — Node/Express API with SQLite persistence (`better-sqlite3`)
+- **`server`** — Node/Express API with SQLite persistence (`node:sqlite`)
 - **`shared`** — shared types, validation schemas, and seed data used by both ends
 
 Development follows GitHub Spec Kit: the constitution, spec, plan, and tasks live under `specs/` and `.specify/`, and implementation proceeds via the `speckit-implement` skill (see `.devin/skills/speckit-implement`).

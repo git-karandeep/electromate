@@ -1,7 +1,8 @@
 import { Router } from 'express';
-import type Database from 'better-sqlite3';
+import type { DatabaseSync } from 'node:sqlite';
 import { orderRequestSchema, PRODUCTS, productPricePaise, type OrderResponse } from '@electromate/shared';
 import type { ServerConfig } from '../config.js';
+import { withTransaction } from '../db.js';
 import {
   canonicalJson,
   generateLookupToken,
@@ -21,7 +22,7 @@ interface ProductRow {
 const isUniqueOrderNumberError = (error: unknown): boolean =>
   error instanceof Error && error.message.includes('UNIQUE') && error.message.includes('order_number');
 
-const validationFields = (issues: Array<{ path: Array<string | number>; message: string }>) => {
+const validationFields = (issues: Array<{ path: ReadonlyArray<PropertyKey>; message: string }>) => {
   const fields: Record<string, string> = {};
   for (const issue of issues) {
     const key = issue.path.map(String).join('.') || 'body';
@@ -30,7 +31,7 @@ const validationFields = (issues: Array<{ path: Array<string | number>; message:
   return fields;
 };
 
-export const createOrdersRouter = (db: Database.Database, config: ServerConfig): Router => {
+export const createOrdersRouter = (db: DatabaseSync, config: ServerConfig): Router => {
   const router = Router();
 
   router.post('/orders', (req, res, next) => {
@@ -71,7 +72,10 @@ export const createOrdersRouter = (db: Database.Database, config: ServerConfig):
       const orderRequest = parsed.data;
 
       const productStatement = db.prepare('SELECT id, name, price_paise FROM products WHERE id = ?');
-      const lines = orderRequest.items.map((item) => {
+      const lines: Array<
+        | { unknownProductId: number }
+        | { product: ProductRow; quantity: number; lineTotalPaise: number }
+      > = orderRequest.items.map((item: { productId: number; quantity: number }) => {
         if (!PRODUCTS.some((currentProduct) => currentProduct.id === item.productId)) {
           return { unknownProductId: item.productId } as const;
         }
@@ -94,7 +98,7 @@ export const createOrdersRouter = (db: Database.Database, config: ServerConfig):
           res.status(409).json({ error: 'idempotency_conflict' });
           return;
         }
-        const existingItems = db.prepare('SELECT * FROM order_items WHERE order_id = ?').all(existing.id) as OrderItemRow[];
+        const existingItems = db.prepare('SELECT * FROM order_items WHERE order_id = ?').all(existing.id) as unknown as OrderItemRow[];
         res.status(200).json(serializeOrder(existing, existingItems));
         return;
       }
@@ -124,7 +128,7 @@ export const createOrdersRouter = (db: Database.Database, config: ServerConfig):
       for (let attempt = 0; attempt < 5 && !created; attempt += 1) {
         const orderNumber = generateOrderNumber();
         try {
-          created = db.transaction(() => {
+          created = withTransaction(db, () => {
             const result = insertOrder.run(
               orderNumber,
               lookupTokenHash,
@@ -150,15 +154,15 @@ export const createOrdersRouter = (db: Database.Database, config: ServerConfig):
             for (const line of validLines) {
               insertItem.run(orderId, line.product.id, line.product.name, line.product.price_paise, line.quantity, line.lineTotalPaise);
             }
-            return readCreated.get(orderId) as OrderRow;
-          })();
+            return readCreated.get(orderId) as unknown as OrderRow;
+          });
         } catch (error) {
           if (!isUniqueOrderNumberError(error) || attempt === 4) throw error;
         }
       }
 
       if (!created) throw new Error('Unable to allocate order number');
-      const items = db.prepare('SELECT * FROM order_items WHERE order_id = ?').all(created.id) as OrderItemRow[];
+      const items = db.prepare('SELECT * FROM order_items WHERE order_id = ?').all(created.id) as unknown as OrderItemRow[];
       console.info(`Order placed: ${created.order_number}`);
       res.status(201).json(serializeOrder(created, items, lookupToken));
     } catch (error) {
@@ -173,7 +177,7 @@ export const createOrdersRouter = (db: Database.Database, config: ServerConfig):
       res.status(404).json({ error: 'not_found' });
       return;
     }
-    const items = db.prepare('SELECT * FROM order_items WHERE order_id = ?').all(order.id) as OrderItemRow[];
+    const items = db.prepare('SELECT * FROM order_items WHERE order_id = ?').all(order.id) as unknown as OrderItemRow[];
     res.status(200).json(serializeOrder(order, items));
   });
 

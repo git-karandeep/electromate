@@ -19,9 +19,9 @@ No unresolved clarification items remain. The active specification, clarificatio
 **Rationale**: It supplies the required magazine page-turn physics, drag/swipe/edge interactions, hard covers, and stretch sizing. It is lazy-loaded and controlled through event delegation because it moves DOM nodes outside React's normal ownership.  
 **Alternatives considered**: Custom CSS transforms (rejected: high complexity and inferior interaction fidelity); product-card grid (rejected constitutionally).
 
-### Decision: Express + better-sqlite3 + zod
-**Rationale**: Express provides a small API surface; better-sqlite3 supports synchronous transactional order writes and WAL operation; zod enables shared client/server validation types.  
-**Alternatives considered**: In-memory storage (rejected: persistence required); heavier ORM (rejected: unnecessary for three ordered tables).
+### Decision: Express + native `node:sqlite` + zod
+**Rationale**: Express provides a small API surface; `node:sqlite` supports synchronous transactional order writes and WAL operation without a third-party native database driver; zod enables shared client/server validation types.  
+**Alternatives considered**: In-memory storage (rejected: persistence required); heavier ORM (rejected: unnecessary for three ordered tables); better-sqlite3 (superseded: avoids an external native dependency but requires Node.js 22.13+ for unflagged use).
 
 ### Decision: Shared catalogue, validation, and order types in `shared/`
 **Rationale**: Keeps Appendix A/E data authoritative and prevents client/server validation drift while preserving server pricing authority.  

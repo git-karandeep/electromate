@@ -1,7 +1,7 @@
 <!--
 Sync Impact Report
-- Version change: unversioned scaffold → 1.0.0
-- Modified principles: template placeholders → ten Electromate principles listed below
+- Version change: 1.0.0 → 2.0.0
+- Modified principles: VI Strict, Typed Technology Baseline (server runtime and SQLite driver)
 - Added sections: Product, Data, and Technical Constraints; Delivery Workflow and Quality Gates
 - Removed sections: none
 - Follow-up TODOs: none
@@ -45,8 +45,8 @@ correct metadata, canonical URL, Open Graph data, robots directives, and sitemap
 ### VI. Strict, Typed Technology Baseline
 The web application MUST use React 18, strict TypeScript, Vite, component-based reusable structure,
 plain CSS with design tokens, ESLint, Prettier, Vitest, React Testing Library, and one Playwright
-end-to-end smoke test. It MUST NOT add a UI framework dependency. The server MUST use Node.js 20,
-strict TypeScript, Express, SQLite through `better-sqlite3`, Vitest, and Supertest. Shared domain data
+end-to-end smoke test. It MUST NOT add a UI framework dependency. The server MUST use Node.js 22.13+,
+strict TypeScript, Express, SQLite through native `node:sqlite`, Vitest, and Supertest. Shared domain data
 and validation types MUST be reusable by web and server code.
 
 ### VII. Data-Driven Content
@@ -112,4 +112,4 @@ clarifications, wording corrections, and non-semantic refinements. Compliance MU
 specification analysis, implementation review, and release acceptance. Complexity beyond these rules
 requires explicit written justification in the relevant plan or review artifact.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-06 | **Last Amended**: 2026-12-06
+**Version**: 2.0.0 | **Ratified**: 2026-12-06 | **Last Amended**: 2026-12-08

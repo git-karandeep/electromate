@@ -5,7 +5,7 @@
 
 ## Prerequisites
 
-- Node.js 20+
+- Node.js 22.13+
 - npm 10+
 - Modern Chromium-compatible browser for Playwright validation
 

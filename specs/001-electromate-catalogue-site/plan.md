@@ -10,11 +10,11 @@ Build Electromate's premium single-page marketing, flipbook catalogue, persisten
 
 ## Technical Context
 
-**Language/Version**: TypeScript strict mode; Node.js 20 for the server; modern evergreen browsers for the web client
+**Language/Version**: TypeScript strict mode; Node.js 22.13+ for the server; modern evergreen browsers for the web client
 
-**Primary Dependencies**: React 18, Vite 5, `page-flip` 2.0.x, Express, better-sqlite3, zod, helmet, express-rate-limit; no Tailwind or UI kit
+**Primary Dependencies**: React 18, Vite 5, `page-flip` 2.0.x, Express, native `node:sqlite`, zod, helmet, express-rate-limit; no Tailwind or UI kit
 
-**Storage**: SQLite file through better-sqlite3, ordered SQL migrations, WAL mode; browser cart in `localStorage`
+**Storage**: SQLite file through native `node:sqlite`, ordered SQL migrations, WAL mode; browser cart in `localStorage`
 
 **Testing**: Vitest, React Testing Library, Supertest, Playwright smoke test, ESLint, Prettier, strict `tsc` checks
 

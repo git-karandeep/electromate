@@ -4,6 +4,7 @@ import path from 'node:path';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createApp, type CreatedApp } from '../src/app.js';
+import { withTransaction } from '../src/db.js';
 
 const key = () => crypto.randomUUID();
 const validBody = () => ({
@@ -143,6 +144,20 @@ describe('orders API', () => {
     const itemCount = created.db.prepare('SELECT COUNT(*) AS count FROM order_items').get() as { count: number };
     expect(count.count).toBe(0);
     expect(itemCount.count).toBe(0);
+  });
+
+  it('rolls back every write when a transaction operation fails', () => {
+    expect(() =>
+      withTransaction(created.db, () => {
+        created.db.prepare(`
+          INSERT INTO products (id, category_id, name, description, price_paise, availability, art_key)
+          VALUES (99, 5, 'Rollback Probe', 'Rollback probe', 100, 'In stock', 'dc')
+        `).run();
+        throw new Error('forced rollback');
+      }),
+    ).toThrow('forced rollback');
+
+    expect(created.db.prepare('SELECT id FROM products WHERE id = 99').get()).toBeUndefined();
   });
 
   it('applies migrations idempotently and removes an obsolete unreferenced product when reopened', () => {
