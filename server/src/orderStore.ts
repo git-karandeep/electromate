@@ -15,6 +15,19 @@ const recordPathFor = (record: OrderRecord): string => `records/${sha256(record.
 
 const orderPointerPath = (orderNumber: string): string => `orders/${sha256(orderNumber)}.json`;
 
+const getBlobCredentials = (): { token: string } | { oidcToken: string; storeId: string } => {
+  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  if (token) return { token };
+
+  const oidcToken = process.env.VERCEL_OIDC_TOKEN;
+  const storeId = process.env.BLOB_STORE_ID;
+  if (oidcToken && storeId) return { oidcToken, storeId };
+
+  throw new Error(
+    'Vercel Blob credentials are missing. Set BLOB_READ_WRITE_TOKEN or VERCEL_OIDC_TOKEN with BLOB_STORE_ID.',
+  );
+};
+
 const parsePointer = (value: unknown): OrderPointer => {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     throw new Error('Stored order pointer has an invalid shape');
@@ -27,7 +40,7 @@ const parsePointer = (value: unknown): OrderPointer => {
 };
 
 const readJsonWithEtag = async (pathname: string): Promise<{ value: unknown; etag: string } | null> => {
-  const blob = await get(pathname, { access: 'private', useCache: false });
+  const blob = await get(pathname, { access: 'private', useCache: false, ...getBlobCredentials() });
   if (!blob || blob.statusCode !== 200 || !blob.stream) return null;
   const body = await new Response(blob.stream).text();
   try {
@@ -44,6 +57,7 @@ const writeJson = async (pathname: string, value: unknown, conditionalEtag?: str
     access: 'private',
     addRandomSuffix: false,
     contentType: 'application/json',
+    ...getBlobCredentials(),
     ...(conditionalEtag ? { allowOverwrite: true, ifMatch: conditionalEtag } : {}),
   });
   return { etag: result.etag };

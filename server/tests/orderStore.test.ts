@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sha256, type OrderRecord } from '../src/lib/orderUtils.js';
 import { VercelBlobOrderStore } from '../src/orderStore.js';
 
@@ -71,10 +71,17 @@ const orderRecord = (): OrderRecord => ({
 
 describe('VercelBlobOrderStore', () => {
   beforeEach(() => {
+    vi.stubEnv('BLOB_READ_WRITE_TOKEN', 'test-blob-token');
+    vi.stubEnv('VERCEL_OIDC_TOKEN', '');
+    vi.stubEnv('BLOB_STORE_ID', '');
     blobMock.objects.clear();
     blobMock.resetCounter();
     blobMock.get.mockClear();
     blobMock.put.mockClear();
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it('stores private order records and resolves them by order number and idempotency key', async () => {
@@ -86,10 +93,38 @@ describe('VercelBlobOrderStore', () => {
     expect(blobMock.put).toHaveBeenCalledWith(
       `records/${sha256(record.order.idempotency_key ?? '')}.json`,
       JSON.stringify(record),
-      expect.objectContaining({ access: 'private', addRandomSuffix: false }),
+      expect.objectContaining({ access: 'private', addRandomSuffix: false, token: 'test-blob-token' }),
     );
     await expect(store.getByOrderNumber(record.order.order_number)).resolves.toEqual(record);
     await expect(store.getByIdempotencyKey(record.order.idempotency_key ?? '')).resolves.toEqual(record);
+    expect(blobMock.get).toHaveBeenCalledWith(
+      `orders/${sha256(record.order.order_number)}.json`,
+      expect.objectContaining({ access: 'private', token: 'test-blob-token' }),
+    );
+  });
+
+  it('passes the OIDC token and store id when no read-write token is configured', async () => {
+    vi.stubEnv('BLOB_READ_WRITE_TOKEN', '');
+    vi.stubEnv('VERCEL_OIDC_TOKEN', 'test-oidc-token');
+    vi.stubEnv('BLOB_STORE_ID', 'test-store');
+
+    await new VercelBlobOrderStore().create(orderRecord());
+
+    expect(blobMock.put).toHaveBeenCalledWith(
+      expect.stringMatching(/^records\//),
+      expect.any(String),
+      expect.objectContaining({ oidcToken: 'test-oidc-token', storeId: 'test-store' }),
+    );
+  });
+
+  it('reports a clear error when no Blob credentials are configured', async () => {
+    vi.stubEnv('BLOB_READ_WRITE_TOKEN', '');
+    vi.stubEnv('VERCEL_OIDC_TOKEN', '');
+    vi.stubEnv('BLOB_STORE_ID', '');
+
+    await expect(new VercelBlobOrderStore().create(orderRecord())).rejects.toThrow(
+      'Vercel Blob credentials are missing.',
+    );
   });
 
   it('returns the original record when creation is retried with the same idempotency key', async () => {

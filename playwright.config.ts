@@ -10,14 +10,16 @@ export default defineConfig({
   webServer: [
     {
       command: 'npm run e2e-server -w server',
-      url: 'http://localhost:3001/api/health',
-      reuseExistingServer: true,
+      url: 'http://localhost:3002/api/health',
+      reuseExistingServer: false,
+      env: { PORT: '3002' },
       timeout: 30000,
     },
     {
       command: 'npm run preview -w web -- --host 127.0.0.1 --port 4173',
       url: 'http://localhost:4173',
       reuseExistingServer: true,
+      env: { API_PROXY_TARGET: 'http://localhost:3002' },
       timeout: 30000,
     },
   ],
