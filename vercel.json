@@ -4,6 +4,7 @@
     "server": {
       "root": "server",
       "framework": "express",
+      "entrypoint": "app.mjs",
       "installCommand": "cd .. && npm ci",
       "buildCommand": "cd .. && npm run build -w @electromate/shared && npm run build -w server"
     },
