@@ -7,8 +7,8 @@
 
 **Purpose**: Initialize the strict TypeScript monorepo and shared tooling.
 
-- [ ] T001 Scaffold the Vite React `web/`, Express `server/`, typed `shared/`, and Playwright `e2e/` project structure per `specs/001-electromate-catalogue-site/plan.md`
-- [ ] T002 Create root workspace scripts and dependency manifests with React 18, Vite 5, strict TypeScript, Express, `@vercel/blob`, zod, helmet, express-rate-limit, Vitest, React Testing Library, Supertest, and Playwright in `package.json`, `web/package.json`, `server/package.json`, and `shared/package.json`
+- [ ] T001 Scaffold the Vite React `web/`, root Vercel functions `api/`, shared API logic `server/`, typed `shared/`, and Playwright `e2e/` project structure per `specs/001-electromate-catalogue-site/plan.md`
+- [ ] T002 Create root workspace scripts and dependency manifests with React 18, Vite 5, strict TypeScript, Vercel Node.js functions, `@vercel/blob`, zod, Vitest, React Testing Library, Supertest, and Playwright in `package.json`, `web/package.json`, `server/package.json`, and `shared/package.json`
 - [ ] T003 [P] Configure strict TypeScript in `tsconfig.base.json`, `web/tsconfig.json`, `server/tsconfig.json`, and `shared/tsconfig.json`
 - [ ] T004 [P] Configure ESLint, Prettier, Vitest, React Testing Library, Supertest, and Playwright test tooling in `eslint.config.js`, `.prettierrc`, `.prettierignore`, `web/vitest.config.ts`, `server/vitest.config.ts`, `web/tests/setup.ts`, and `playwright.config.ts`
 - [ ] T005 [P] Copy supplied unaltered Electromate logo assets into `web/public/assets/images/` and create favicon, manifest, robots, sitemap, and Open Graph asset references in `web/public/`
@@ -31,7 +31,7 @@
 - [X] T017 Implement private Blob order storage with canonical records and order-number pointers in `server/src/orderStore.ts`
 - [X] T018 Preserve idempotent order creation and lookup without a database dependency in `server/src/routes/orders.ts` and `server/tests/`
 - [X] T019 Document private Blob setup through Vercel OIDC or a server-only read-write token in `README.md` and `specs/001-electromate-catalogue-site/quickstart.md`
-- [ ] T020 Implement Express application shell with helmet, JSON limits, CORS, rate limits, safe error handling, health endpoint, static production serving, and non-personal request logging in `server/src/app.ts` and `server/src/index.ts`
+- [ ] T020 Implement shared API handlers with security headers, JSON limits, CORS, rate limits, safe error handling, health endpoint, and non-personal request logging; expose them through root `/api` Vercel functions
 
 **Checkpoint**: Shared data, app shell, and Blob/API foundation are ready.
 
@@ -106,7 +106,7 @@
 ### Tests for User Story 7
 
 - [ ] T040 [P] [US7] Create shared validation boundary tests in `web/tests/validation.test.ts`
-- [ ] T041 [P] [US7] Create server API tests for valid totals, ignored client prices, unknown products, validation errors, idempotency success/conflict, rollback, lookup token, rate limiting, and migration idempotency in `server/tests/orders.test.ts`
+- [ ] T041 [P] [US7] Create server API tests for valid totals, ignored client prices, unknown products, validation errors, idempotency success/conflict, lookup token, rate limiting, and private Blob persistence in `server/tests/orders.test.ts`
 - [ ] T042 [P] [US7] Create end-to-end checkout smoke test in `e2e/checkout.spec.ts`
 
 ### Implementation for User Story 7

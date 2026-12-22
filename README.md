@@ -20,15 +20,16 @@ Implement the Electromate catalogue site as a production React SPA with:
 The project is an npm workspaces monorepo with three packages:
 
 - **`web`** — React + Vite frontend SPA
-- **`api`** — Vercel Node.js serverless functions for the health and order endpoints
 - **`server`** — shared API logic and private Vercel Blob order persistence, plus a local Node HTTP development adapter
 - **`shared`** — shared types, validation schemas, and seed data used by both ends
+
+Root `/api` contains the Vercel Node.js function entrypoints.
 
 Development follows GitHub Spec Kit: the constitution, spec, plan, and tasks live under `specs/` and `.specify/`, and implementation proceeds via the `speckit-implement` skill (see `.devin/skills/speckit-implement`).
 
 Order records contain customer contact and delivery details, so the connected Vercel Blob store must be **private**. On Vercel, connect the store to the project’s Production environment and use Vercel OIDC (`BLOB_STORE_ID` and `VERCEL_OIDC_TOKEN`) or configure `BLOB_READ_WRITE_TOKEN` as a server-only environment variable. For local development, the server loads `server/.env.local`, `server/.env`, or the equivalent repository-root env file; `vercel env pull` creates `.env.local` by default. Local env files are ignored and are not deployed, so configure Production credentials in Vercel and never commit storage credentials.
 
-Only orders created after this change are stored in Blob. Existing SQLite files are not imported or read by the application.
+Orders are stored in private Blob records. Legacy SQLite order history is not migrated or read by the application.
 
 ## Execution Steps
 

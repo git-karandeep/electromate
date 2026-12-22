@@ -3,6 +3,21 @@ import { formatPaise } from '../../lib/format';
 import { iconSvgMarkup } from '../Icon';
 import { ProductImage } from '../ProductImage';
 
+function renderDescription(description: string) {
+  const marker = '<br /><b>Specs:</b>';
+  const markerIndex = description.indexOf(marker);
+  if (markerIndex === -1) return description;
+
+  return (
+    <>
+      {description.slice(0, markerIndex)}
+      <br />
+      <strong>Specs:</strong>
+      {description.slice(markerIndex + marker.length)}
+    </>
+  );
+}
+
 export function ProductPage({ product }: { product: Product }) {
   const category = CATEGORIES[product.categoryId];
   const inStock = product.availability === 'In stock';
@@ -13,7 +28,7 @@ export function ProductPage({ product }: { product: Product }) {
         <ProductImage image={product.image} artKey={product.artKey} alt={product.name} />
       </div>
       <h3>{product.name}</h3>
-      <p>{product.description}</p>
+      <p>{renderDescription(product.description)}</p>
       <div className="product-buy-row">
         <b>{formatPaise(productPricePaise(product))}</b>
         <span className={`availability ${inStock ? '' : 'limited'}`}>

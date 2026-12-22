@@ -10,33 +10,22 @@ const expectedCategories = [
   { id: 5, name: 'Data Center Power Solution (800V DC)' },
 ] as const;
 
-const servoDescription = 'Precise closed-loop motion control with a high-resolution encoder.';
-const driveDescription = 'Compact drive with fast response for industrial automation.';
-const upsDescription = 'Double-conversion backup that keeps sensitive devices clean and running.';
-const rackUpsDescription = 'Rack-mount online UPS with hot-swappable batteries.';
-const cvtDescription = 'Ferroresonant transformer that holds output steady through voltage swings.';
-const cvtHeavyDescription = 'Heavy-duty constant voltage supply for labs and machinery.';
-const stabDescription = 'Automatic regulation protects home appliances from surges and dips.';
-const regulatorDescription = 'Servo-controlled regulator for shops, clinics and small plants.';
-const battDescription = 'Sealed maintenance-free battery for UPS and solar storage.';
-const lithiumDescription = 'Long-life lithium pack with built-in battery management.';
-
 const expectedProducts = [
-  { id: 0, categoryId: 0, name: 'Servo Motor 750W', description: servoDescription, price: 14420, availability: 'In stock', artKey: 'servo' },
-  { id: 1, categoryId: 0, name: 'Servo Drive AC 400V', description: driveDescription, price: 5310, availability: 'In stock', artKey: 'servo' },
-  { id: 2, categoryId: 1, name: 'Online UPS 600VA', description: upsDescription, price: 789, availability: 'In stock', artKey: 'ups' },
-  { id: 3, categoryId: 1, name: 'Rack UPS 800VA', description: rackUpsDescription, price: 1249, availability: 'Only 5 left', artKey: 'ups' },
-  { id: 4, categoryId: 1, name: 'Rack UPS 1800VA', description: rackUpsDescription, price: 1749, availability: 'Only 5 left', artKey: 'ups' },
-  { id: 5, categoryId: 1, name: 'Rack UPS Battery Bundle', description: rackUpsDescription, price: 5749, availability: 'Only 5 left', artKey: 'ups' },
-  { id: 6, categoryId: 2, name: 'CVT 1 kVA', description: cvtDescription, price: 2199, availability: 'In stock', artKey: 'cvt' },
-  { id: 7, categoryId: 2, name: 'CVT 300VA', description: cvtHeavyDescription, price: 460, availability: 'In stock', artKey: 'cvt' },
-  { id: 8, categoryId: 3, name: 'Voltage Stabilizer 500VA', description: stabDescription, price: 549, availability: 'In stock', artKey: 'stab' },
-  { id: 9, categoryId: 3, name: 'Voltage Regulator 1 kVA', description: regulatorDescription, price: 820, availability: 'Only 3 left', artKey: 'stab' },
-  { id: 10, categoryId: 3, name: 'Voltage Regulator 2 kVA', description: regulatorDescription, price: 820, availability: 'Only 3 left', artKey: 'stab' },
-  { id: 11, categoryId: 3, name: 'Voltage Regulator 700VA', description: regulatorDescription, price: 890, availability: 'Only 3 left', artKey: 'stab' },
-  { id: 12, categoryId: 4, name: 'Deep-Cycle Battery B90', description: battDescription, price: 1169, availability: 'In stock', artKey: 'batt' },
-  { id: 13, categoryId: 4, name: 'Tubular Battery B165', description: lithiumDescription, price: 890, availability: 'In stock', artKey: 'batt' },
-  { id: 14, categoryId: 4, name: 'Tubular Battery B180', description: lithiumDescription, price: 890, availability: 'In stock', artKey: 'batt' },
+  { id: 0, categoryId: 0, name: 'Servo Motor 750W', description: 'Precise voltage regulation protecting industrial equipment while improving efficiency and reducing energy costs.', price: 14420, availability: 'In stock', artKey: 'servo' },
+  { id: 1, categoryId: 0, name: 'Servo Drive AC 400V', description: 'Automatic voltage correction ensures reliable equipment protection, stable performance, and reduced electricity consumption.', price: 5310, availability: 'In stock', artKey: 'servo' },
+  { id: 2, categoryId: 1, name: 'Online UPS 600VA', description: 'Double-conversion backup that keeps sensitive devices clean and running. <br /><b>Specs:</b> Inbuilt AVR, voltage fluctuation protection, fast battery switching.', price: 1899, availability: 'In stock', artKey: 'ups' },
+  { id: 3, categoryId: 1, name: 'Rack UPS 800VA', description: 'Reliable uninterrupted power backup with AVR protection and fast battery transfer. <br /><b>Specs:</b> Fast sensing circuits for transfer energy.', price: 2149, availability: 'Only 11 left', artKey: 'ups' },
+  { id: 4, categoryId: 1, name: 'Rack UPS 1800VA', description: 'Rack-mount online UPS. <br /><b>Specs:</b> PWM technology ensures stable, regulated output voltage.', price: 2899, availability: 'Only 8 left', artKey: 'ups' },
+  { id: 5, categoryId: 1, name: 'Rack UPS Battery Bundle', description: 'Rack-mount bundle UPS with hot-swappable batteries.', price: 3240, availability: 'In stock', artKey: 'ups' },
+  { id: 6, categoryId: 2, name: 'CVT 1 kVA', description: 'Heavy-duty CVT stabilizers delivering consistent voltage, protection, and energy efficiency. <br /><b>Specs:</b> Ferro-resonant technology, overload protection - 1KVA.', price: 2199, availability: 'In stock', artKey: 'cvt' },
+  { id: 7, categoryId: 2, name: 'CVT 300VA', description: 'Reliable constant voltage supply for labs and machinery. <br /><b>Specs:</b> power factor from 0.75 lag to 0.9% leadfrom 50 va to 5kva.', price: 1120, availability: 'In stock', artKey: 'cvt' },
+  { id: 8, categoryId: 3, name: 'Voltage Stabilizer 500VA', description: 'Reliable voltage regulation from surges and dips. <br /><b>Specs:</b> multi-phase input, copper winding, spike protection, high-voltage cutoff.', price: 849, availability: 'In stock', artKey: 'stab' },
+  { id: 9, categoryId: 3, name: 'Voltage Regulator 1 kVA', description: 'Reliable voltage stabilization for sensitive appliances. <br /><b>Specs:</b> Hermetic-grade copper winding transformer.', price: 1580, availability: 'In stock', artKey: 'stab' },
+  { id: 10, categoryId: 3, name: 'Voltage Regulator 2 kVA', description: 'Servo-controlled regulator for shops, clinics and small plants. <br /><b>Specs:</b> High-voltage cutoff protection.', price: 2150, availability: 'Only 3 left', artKey: 'stab' },
+  { id: 11, categoryId: 3, name: 'Voltage Regulator 700VA', description: 'Servo-controlled regulator for dedicated units. <br /><b>Specs:</b> Spike protection. Voltage rejection (Less than 2%).', price: 890, availability: 'Only 11 left', artKey: 'stab' },
+  { id: 12, categoryId: 4, name: 'Deep-Cycle Battery B90', description: 'Sealed, maintenance-free batteries for reliable UPS and solar backup. <br /><b>Specs:</b> Sealed, leak-resistant, Deep-cycle / standby options.', price: 7350, availability: 'In stock', artKey: 'batt' },
+  { id: 13, categoryId: 4, name: 'Tubular Battery B165', description: 'Long-lasting tubular batteries for reliable inverter. <br /><b>Specs:</b> Tubular lead-acid, sealed, maintenance-free.', price: 11200, availability: 'In stock', artKey: 'batt' },
+  { id: 14, categoryId: 4, name: 'Tubular Battery B180', description: 'Long-lasting tubular batteries for higher performance. <br /><b>Specs:</b> Tubular lead-acid, sealed, maintenance-free.', price: 13500, availability: 'In stock', artKey: 'batt' },
   { id: 15, categoryId: 5, name: '800V DC Power Shelf', description: 'High-efficiency rack power for next-generation data center loads.', price: 150000, availability: 'Made to order', artKey: 'dc' },
 ] as const;
 

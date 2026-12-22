@@ -19,9 +19,9 @@ No unresolved clarification items remain. The active specification, clarificatio
 **Rationale**: It supplies the required magazine page-turn physics, drag/swipe/edge interactions, hard covers, and stretch sizing. It is lazy-loaded and controlled through event delegation because it moves DOM nodes outside React's normal ownership.  
 **Alternatives considered**: Custom CSS transforms (rejected: high complexity and inferior interaction fidelity); product-card grid (rejected constitutionally).
 
-### Decision: Express + private Vercel Blob + zod
-**Rationale**: Express provides a small API surface; private Blob objects persist orders across serverless instances without relying on ephemeral deployment filesystems; zod enables shared client/server validation types.
-**Alternatives considered**: In-memory storage (rejected: persistence required); SQLite files (rejected: production serverless filesystems are ephemeral); a relational database (not selected for this Blob-backed deployment).
+### Initial decision (superseded): Express + private Vercel Blob + zod
+The original implementation used Express for the API. This was superseded by root-level Vercel Node.js functions in `/api`; the local Node adapter remains for development and tests. Private Blob objects persist orders across function instances, while shared zod schemas keep client/server validation aligned.
+**Alternatives considered**: In-memory persistence (rejected for production); SQLite files (rejected because deployment filesystems are ephemeral); a relational database (not selected for this Blob-backed deployment).
 
 ### Decision: Shared catalogue, validation, and order types in `shared/`
 **Rationale**: Keeps Appendix A/E data authoritative and prevents client/server validation drift while preserving server pricing authority.  

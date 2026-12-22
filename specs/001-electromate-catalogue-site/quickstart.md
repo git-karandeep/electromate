@@ -34,7 +34,7 @@ CURRENCY=INR
 
 Connect a private Vercel Blob store for the environment. On Vercel, use the project OIDC connection (`BLOB_STORE_ID` and `VERCEL_OIDC_TOKEN`) or a server-only `BLOB_READ_WRITE_TOKEN`. For local development, connect a development store and run `vercel env pull`; do not commit credentials.
 
-Only new orders are stored in Blob. Existing SQLite files are left untouched and are not read by the application.
+Orders are stored in private Blob records. Legacy SQLite order history is not migrated or read by the application.
 
 ## Development Run
 

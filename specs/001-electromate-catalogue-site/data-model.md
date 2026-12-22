@@ -84,7 +84,7 @@ The request never includes shopper-supplied prices or totals.
 
 ## Blob-Persisted Order Records
 
-The server stores new order records as JSON in a private Vercel Blob store. A canonical record is accompanied by a private lookup pointer for its order number. Production access uses the Vercel OIDC connection or a server-only read-write token. Existing SQLite files are neither read nor imported.
+The API stores order records as JSON in a private Vercel Blob store. A canonical record is accompanied by a private lookup pointer for its order number. Production access uses the Vercel OIDC connection or a server-only read-write token. Legacy SQLite order history is not migrated or read.
 
 Products are authoritative in the shared `PRODUCTS` catalogue. The server calculates prices from that data and snapshots product names and paise prices into each order item.
 

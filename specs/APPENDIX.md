@@ -11,21 +11,21 @@ This file is extracted from `specs/electromate-spec-kit-prompt.md` and is author
 
 | id | cat | name | description | price | availability | art | image base |
 |---|---|---|---|---|---|---|---|
-| 0 | 0 | Servo Motor 750W | Precise closed-loop motion control with a high-resolution encoder. | 14420 | In stock | servo | SERVO/EM-3PSRV |
-| 1 | 0 | Servo Drive AC 400V | Compact drive with fast response for industrial automation. | 5310 | In stock | servo | SERVO/EM-SRV5K |
-| 2 | 1 | Online UPS 600VA | Double-conversion backup that keeps sensitive devices clean and running. | 789 | In stock | ups | UPS/EM-I600 |
-| 3 | 1 | Rack UPS 800VA | Rack-mount online UPS with hot-swappable batteries. | 1249 | Only 5 left | ups | UPS/EM-I800 |
-| 4 | 1 | Rack UPS 1800VA | Rack-mount online UPS with hot-swappable batteries. | 1749 | Only 5 left | ups | UPS/EM-IB800 |
-| 5 | 1 | Rack UPS Battery Bundle | Rack-mount online UPS with hot-swappable batteries. | 5749 | Only 5 left | ups | UPS/EM_BUNDLE |
-| 6 | 2 | CVT 1 kVA | Ferroresonant transformer that holds output steady through voltage swings. | 2199 | In stock | cvt | CVT/EM-CV500 |
-| 7 | 2 | CVT 300VA | Heavy-duty constant voltage supply for labs and machinery. | 460 | In stock | cvt | CVT/EM-3CH |
-| 8 | 3 | Voltage Stabilizer 500VA | Automatic regulation protects home appliances from surges and dips. | 549 | In stock | stab | STAB/EM-SL05 |
-| 9 | 3 | Voltage Regulator 1 kVA | Servo-controlled regulator for shops, clinics and small plants. | 820 | Only 3 left | stab | STAB/EM-S4AL |
-| 10 | 3 | Voltage Regulator 2 kVA | Servo-controlled regulator for shops, clinics and small plants. | 820 | Only 3 left | stab | STAB/EM-S4AC-S5SP |
-| 11 | 3 | Voltage Regulator 700VA | Servo-controlled regulator for shops, clinics and small plants. | 890 | Only 3 left | stab | STAB/EM-SL1-SL2 |
-| 12 | 4 | Deep-Cycle Battery B90 | Sealed maintenance-free battery for UPS and solar storage. | 1169 | In stock | batt | BATT/EM-B90 |
-| 13 | 4 | Tubular Battery B165 | Long-life lithium pack with built-in battery management. | 890 | In stock | batt | BATT/EM-BT165 |
-| 14 | 4 | Tubular Battery B180 | Long-life lithium pack with built-in battery management. | 890 | In stock | batt | BATT/EM-BT180 |
+| 0 | 0 | Servo Motor 750W | Precise voltage regulation protecting industrial equipment while improving efficiency and reducing energy costs.| 14420 | In stock | servo | SERVO/EM-3PSRV |
+| 1 | 0 | Servo Drive AC 400V | Automatic voltage correction ensures reliable equipment protection, stable performance, and reduced electricity consumption.| 5310 | In stock | servo | SERVO/EM-SRV5K |
+| 2 | 1 | Online UPS 600VA | Double-conversion backup that keeps sensitive devices clean and running. <br /><b>Specs:</b> Inbuilt AVR, voltage fluctuation protection, fast battery switching.| 1899 | In stock | ups | UPS/EM-I600 |
+| 3 | 1 | Rack UPS 800VA | Reliable uninterrupted power backup with AVR protection and fast battery transfer. <br /><b>Specs:</b> Fast sensing circuits for transfer energy.| 2149 | Only 11 left | ups | UPS/EM-I800 |
+| 4 | 1 | Rack UPS 1800VA | Rack-mount online UPS. <br /><b>Specs:</b> PWM technology ensures stable, regulated output voltage.| 2899 | Only 8 left | ups | UPS/EM-IB800 |
+| 5 | 1 | Rack UPS Battery Bundle | Rack-mount bundle UPS with hot-swappable batteries. | 3240 | In stock | ups | UPS/EM_BUNDLE |
+| 6 | 2 | CVT 1 kVA | Heavy-duty CVT stabilizers delivering consistent voltage, protection, and energy efficiency. <br /><b>Specs:</b> Ferro-resonant technology, overload protection - 1KVA. | 2199 | In stock | cvt | CVT/EM-CV500 |
+| 7 | 2 | CVT 300VA | Reliable constant voltage supply for labs and machinery. <br /><b>Specs:</b> power factor from 0.75 lag to 0.9% leadfrom 50 va to 5kva.| 1120 | In stock | cvt | CVT/EM-3CH |
+| 8 | 3 | Voltage Stabilizer 500VA | Reliable voltage regulation from surges and dips. <br /><b>Specs:</b> multi-phase input, copper winding, spike protection, high-voltage cutoff.| 849 | In stock | stab | STAB/EM-SL05 |
+| 9 | 3 | Voltage Regulator 1 kVA | Reliable voltage stabilization for sensitive appliances. <br /><b>Specs:</b> Hermetic-grade copper winding transformer.| 1580 | In stock | stab | STAB/EM-S4AL |
+| 10 | 3 | Voltage Regulator 2 kVA | Servo-controlled regulator for shops, clinics and small plants. <br /><b>Specs:</b> High-voltage cutoff protection.| 2150 | Only 3 left | stab | STAB/EM-S4AC-S5SP |
+| 11 | 3 | Voltage Regulator 700VA | Servo-controlled regulator for dedicated units. <br /><b>Specs:</b> Spike protection. Voltage rejection (Less than 2%).| 890 | Only 11 left | stab | STAB/EM-SL1-SL2 |
+| 12 | 4 | Deep-Cycle Battery B90 | Sealed, maintenance-free batteries for reliable UPS and solar backup. <br /><b>Specs:</b> Sealed, leak-resistant, Deep-cycle / standby options.| 7350 | In stock | batt | BATT/EM-B90 |
+| 13 | 4 | Tubular Battery B165 | Long-lasting tubular batteries for reliable inverter. <br /><b>Specs:</b> Tubular lead-acid, sealed, maintenance-free. | 11200 | In stock | batt | BATT/EM-BT165 |
+| 14 | 4 | Tubular Battery B180 | Long-lasting tubular batteries for higher performance. <br /><b>Specs:</b> Tubular lead-acid, sealed, maintenance-free. | 13500 | In stock | batt | BATT/EM-BT180 |
 | 15 | 5 | 800V DC Power Shelf | High-efficiency rack power for next-generation data center loads. | 150000 | Made to order | dc | — |
 
 Price format: `₹` + en-US grouping + two decimals (e.g. ₹14,420.00). Availability dot is green only for exactly "In stock", otherwise amber.
@@ -103,7 +103,7 @@ Each new order is stored as one private JSON record at `records/<sha256(Idempote
 The record contains order/customer fields and its complete line-item array. A second private object at
 `orders/<sha256(orderNumber)>.json` points to the canonical record. The raw lookup token is never
 stored; only its SHA-256 hash is part of the record. Use Vercel OIDC for the connected store or a
-server-only `BLOB_READ_WRITE_TOKEN`. Existing SQLite files are neither read nor imported.
+server-only `BLOB_READ_WRITE_TOKEN`. Legacy SQLite order history is out of scope and is not migrated.
 
 **Order number:** `EM-YYYYMMDD-XXXXX` where XXXXX is 5 random characters from `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (no look-alikes), date in UTC. **Lookup token:** 32 random bytes, base64url, returned once; only its SHA-256 hash is stored. `request_hash` is the SHA-256 of the canonical request body, used to detect an Idempotency-Key reused with different content.
 
@@ -131,8 +131,8 @@ server-only `BLOB_READ_WRITE_TOKEN`. Existing SQLite files are neither read nor 
 ```json
 {
   "orderNumber": "EM-20261206-7KQ4M", "lookupToken": "(returned on create only)", "status": "placed", "currency": "INR",
-  "items": [ { "productId": 2, "name": "Online UPS 600VA", "unitPricePaise": 78900, "quantity": 1, "lineTotalPaise": 78900 } ],
-  "subtotalPaise": 78900, "shippingPaise": 0, "taxPaise": 0, "totalPaise": 78900, "createdAt": "2026-12-06T12:00:00.000Z"
+  "items": [ { "productId": 2, "name": "Online UPS 600VA", "unitPricePaise": 189900, "quantity": 1, "lineTotalPaise": 189900 } ],
+  "subtotalPaise": 189900, "shippingPaise": 0, "taxPaise": 0, "totalPaise": 189900, "createdAt": "2026-12-06T12:00:00.000Z"
 }
 ```
 

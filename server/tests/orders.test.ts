@@ -65,8 +65,8 @@ describe('orders API', () => {
     expect(response.body.orderNumber).toMatch(/^EM-\d{8}-[A-Z2-9]{5}$/);
     expect(response.body.status).toBe('placed');
     expect(response.body.currency).toBe('INR');
-    expect(response.body.subtotalPaise).toBe(2962900);
-    expect(response.body.totalPaise).toBe(2962900);
+    expect(response.body.subtotalPaise).toBe(3073900);
+    expect(response.body.totalPaise).toBe(3073900);
     expect(response.body.lookupToken).toBeTruthy();
     expect(await orderStore.getByIdempotencyKey(idempotencyKey)).not.toBeNull();
   });
@@ -78,8 +78,8 @@ describe('orders API', () => {
       .set('Idempotency-Key', key())
       .send(body)
       .expect(201);
-    expect(response.body.subtotalPaise).toBe(2962900);
-    expect(response.body.totalPaise).toBe(2962900);
+    expect(response.body.subtotalPaise).toBe(3073900);
+    expect(response.body.totalPaise).toBe(3073900);
     expect(response.body.currency).toBe('INR');
   });
 
@@ -90,9 +90,9 @@ describe('orders API', () => {
       .set('Idempotency-Key', key())
       .send(validBody())
       .expect(201);
-    expect(response.body.shippingPaise).toBe(296290);
-    expect(response.body.taxPaise).toBe(148145);
-    expect(response.body.totalPaise).toBe(3407335);
+    expect(response.body.shippingPaise).toBe(307390);
+    expect(response.body.taxPaise).toBe(153695);
+    expect(response.body.totalPaise).toBe(3534985);
   });
 
   it('rejects validation errors with field messages', async () => {

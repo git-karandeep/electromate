@@ -1,6 +1,6 @@
 # Electromate – Spec Kit + React (Vite) Build Prompt Pack
 
-Rebuilds the artifact **"Electromate – We Make Life Happier"** as a production React single-page application using **GitHub Spec Kit** (spec-driven development) and **Vite**, plus a small Node.js + Express server that stores new orders in private Vercel Blob. Target: the live marketing site at **https://electromate.in**.
+Rebuilds the artifact **"Electromate – We Make Life Happier"** as a production React single-page application using **GitHub Spec Kit** (spec-driven development) and **Vite**, with root-level Vercel Node.js functions that store orders in private Vercel Blob. A native Node HTTP adapter is used only for local development and tests. Target: the live marketing site at **https://electromate.in**.
 
 Run the steps in order. Each "PROMPT" block is pasted into your AI coding agent (Claude Code, Copilot, etc.) as the argument of the matching slash command. The appendices at the end are authoritative reference data. Save them into the repo before step 2.
 
@@ -32,7 +32,7 @@ Principles:
 3. The interactive catalogue flipbook is the centrepiece; never replace it with a conventional product-card grid.
 4. Accessibility first (WCAG 2.2 AA): semantic HTML, keyboard operable, visible focus, ARIA where needed, respects prefers-reduced-motion and prefers-color-scheme.
 5. Performance: Lighthouse mobile >= 90 for Performance, >= 95 for Accessibility, Best Practices and SEO. Lazy-load the flipbook library, no remote image dependencies for product art, AVIF with PNG fallback for the logo.
-6. Tech standards: React 18 + TypeScript (strict) + Vite, component-based and reusable, no UI framework dependency, plain CSS (CSS variables + CSS Modules or a single tokens stylesheet), ESLint + Prettier, Vitest + React Testing Library for logic and key components, Playwright for one end-to-end smoke test. Server: Node.js 22.13+ + TypeScript + Express with private Vercel Blob order storage, Vitest + Supertest for API tests.
+6. Tech standards: React 18 + TypeScript (strict) + Vite, component-based and reusable, no UI framework dependency, plain CSS (CSS variables + CSS Modules or a single tokens stylesheet), ESLint + Prettier, Vitest + React Testing Library for logic and key components, Playwright for one end-to-end smoke test. API: standard Node.js 22.13+ Vercel functions in the root `/api` directory, shared TypeScript logic, private Vercel Blob order storage, Vitest + Supertest tests; do not use Express.
 7. Data-driven: all product, category, copy and contact data lives in typed data/config modules so real catalogue data can replace placeholders without touching components.
 8. Privacy and security: no trackers, no third-party scripts except the flipbook library bundled via npm. The cart is local (localStorage, wrapped in try/catch) until checkout; orders are persisted server-side only. The server never trusts client prices or totals, validates all input, stores only the personal data needed to fulfil an order, never handles card data and never logs customer personal data.
 9. Spec-driven discipline: every change traces to a spec requirement; no feature outside the spec.
@@ -56,8 +56,8 @@ Clean, spacious, premium; light page background (#F7FBFE) with a faint fixed bac
 USER STORIES
 1. As a visitor I see a floating, sticky, pill-shaped header: logo on the left; Home, Products, Categories, About Us, Contact in the centre; search, account and cart icons on the right (cart shows a live item count). Links scroll smoothly to sections. On screens narrower than 820px the links collapse into a menu button.
 2. As a visitor I land on a dark obsidian hero banner with glowing electric-blue circuit lines and a large central wordmark that rapidly glitch-shuffles through ten writing systems and settles on a crisp glowing white "ELECTROMATE", with the tagline "We Make Life Happier." beneath. Word sequence and timing are in Appendix B. If I prefer reduced motion I see only the static word.
-3. As a visitor I browse the products in a large interactive magazine-style flipbook: a cover, six category spreads (two products each, one per page) and a back cover. I can click or tap a page edge, drag or swipe, use previous/next buttons or the left/right arrow keys, see "Pages 2-3"-style numbering and a progress bar, and open a full-screen view. A row of six category buttons jumps straight to that category's spread and highlights the active category.
-4. Each product page shows a category label, product illustration, name, short description, price, availability ("In stock" green dot; "Only N left" or "Made to order" amber dot) and a round blue add-to-cart icon button. Clicking the button must not turn the page. It adds one unit, briefly turns green with a check mark for about 1.1 seconds, and the header cart counter bumps.
+3. As a visitor I browse the products in a large interactive magazine-style flipbook: a cover, sixteen product pages grouped by category in Appendix A order, and a back cover. I can click or tap a page edge, drag or swipe, use previous/next buttons or the left/right arrow keys, see page numbering and a progress bar, and open a full-screen view. A row of six category buttons jumps straight to that category's first product page and highlights the active category.
+4. Each product page shows a category label, product image or fallback illustration, name, short description, price, availability ("In stock" green dot; "Only N left" or "Made to order" amber dot) and a round blue add-to-cart icon button. Appendix emphasis such as the Specs label is rendered as bold text. Clicking the button must not turn the page. It adds one unit, briefly turns green with a check mark for about 1.1 seconds, and the header cart counter bumps.
 5. As a shopper I open a right-side slide-out cart drawer from the header: per line item a thumbnail, name, unit price, minus/plus quantity controls (quantity 0 removes), a Remove link, plus a subtotal and a Checkout button. An empty cart says "Your cart is empty. Add something from the catalogue." The Checkout button is disabled while the cart is empty and otherwise opens the checkout step described in story 8. The drawer closes with the close button, the dark overlay or Escape, and returns focus to the cart button. The cart persists across reloads.
 6. Below the catalogue I see a horizontally scrollable Featured Categories row (six rounded cards with the category illustration and name). Choosing one scrolls to the catalogue and flips to that category.
 7. I see a "Why Electromate?" section with four cards: Quality Electronics, Smart Technology, Reliable Products, Customer Satisfaction (copy in Appendix C), a large brand statement "We Make Life Happier." and a dark footer with logo, quick links, contact placeholders, social icons, Privacy Policy, Terms and Conditions and copyright.
@@ -104,14 +104,14 @@ Ask me only about anything still ambiguous after applying these.
 **PROMPT**
 
 ```
-Technical plan. Stack: Vite 5 + React 18 + TypeScript (strict), plain CSS with CSS custom properties (no Tailwind/UI kit), `page-flip` npm package (St.PageFlip 2.0.x) for the flipbook, Vitest + React Testing Library, Playwright (one smoke test), ESLint + Prettier. Monorepo layout: `web/` (Vite SPA; every `src/` path below is inside `web/`), `server/` (Node.js 22.13+ + Express + TypeScript + `@vercel/blob` + zod + helmet + express-rate-limit; tests with Vitest + Supertest) and `shared/` (typed category/product data and order types imported by both; `data/categories.ts` and `data/products.ts` below live in `shared/` and are re-exported by `web/`). In production the server serves `web/dist` and `/api/*`; in development Vite proxies `/api` to http://localhost:3001.
+Technical plan. Stack: Vite 5 + React 18 + TypeScript (strict), plain CSS with CSS custom properties (no Tailwind/UI kit), `page-flip` npm package (St.PageFlip 2.0.x) for the flipbook, Vitest + React Testing Library, Playwright (one smoke test), ESLint + Prettier. Monorepo layout: `web/` (Vite SPA), root `api/` (Vercel Node.js function entrypoints), `server/` (shared TypeScript API logic, `@vercel/blob`, tests with Vitest + Supertest, and a local native Node HTTP adapter), and `shared/` (typed catalogue and order modules). Vercel serves `web/dist` and deploys `/api/*` as functions; in development Vite proxies `/api` to the local adapter at http://localhost:3001.
 
 ARCHITECTURE
 src/
   main.tsx, App.tsx
   config/site.ts            (name, tagline, url, contact placeholders, currency, social links)
   data/categories.ts        (6 categories, Appendix A)
-  data/products.ts          (12 products, Appendix A)
+  data/products.ts          (16 products, Appendix A)
   data/art.ts               (illustration SVG markup, Appendix D) + <ProductArt id/>
   data/heroWords.ts         (Appendix B)
   context/CartContext.tsx   (useReducer; add, setQty, remove; persists to localStorage key "em-cart" in try/catch; hydrates safely; derives count and subtotal)
@@ -137,15 +137,15 @@ CHECKOUT FRONTEND
 SERVER (private Vercel Blob persistence)
 - `server/src/orderStore.ts` stores each complete order and its line items in one private JSON record keyed by a SHA-256 hash of the idempotency key. A second private object keyed by a SHA-256 hash of the order number points to the canonical record.
 - The shared `PRODUCTS` catalogue is the pricing authority. `server/src/routes/orders.ts` validates with zod, recomputes line and order totals in integer paise, snapshots product names and unit prices, and stores only the SHA-256 hash of the lookup token.
-- Endpoints, schema and validation are specified in Appendix E. Add helmet, same-origin CORS (ALLOWED_ORIGIN for dev), JSON body limit 20kb, express-rate-limit (10 order POSTs per hour per IP, 100 requests per 15 minutes overall), `trust proxy` via env, parameterised statements only, a central error handler that never leaks stack traces, and request logging that excludes bodies and personal data.
-- `server/src/app.ts` exports the Express app (for Supertest); `server/src/index.ts` starts it and serves `web/dist` with an SPA fallback for non-/api paths.
+- Endpoints, schema and validation are specified in Appendix E. Use security headers, same-origin CORS (`ALLOWED_ORIGIN` for development), a 20 KB JSON body limit, per-instance rate limits (use Vercel Firewall or a shared limiter for deployment-wide limits), `TRUST_PROXY` behind Vercel, safe error responses, and request logging that excludes bodies and personal data.
+- Root `/api` files export standard Vercel Node.js handlers. `server/src/app.ts` wires shared handlers for the local native Node adapter and tests; `server/src/index.ts` starts only that local adapter.
 - Order notification hook: a `onOrderPlaced(order)` function that currently logs the order number only (no personal data); email or webhook sending can be added there later.
 - Connect a private Blob store to the production Vercel project through OIDC or a server-only `BLOB_READ_WRITE_TOKEN`. Existing SQLite files are not read or imported.
 
 FLIPBOOK IMPLEMENTATION (must match the original artifact)
 - Render all pages once into a container ref, then call `new PageFlip(el, opts)` and `loadFromHTML(nodes)`; PageFlip moves DOM nodes, so React must not re-render page children after init. Render page markup once (memoised, or via renderToStaticMarkup) and handle the add-to-cart buttons by event delegation on the container using data-id attributes, as the original did. Destroy the PageFlip instance in the effect cleanup (React StrictMode runs effects twice). Dynamic-import `page-flip` so it ships as a separate chunk.
 - Options: width 400, height 560, size "stretch", minWidth 260, maxWidth 520, minHeight 380, maxHeight 728, showCover true, maxShadowOpacity 0.45, mobileScrollSupport false, swipeDistance 25, flippingTime 800. Cover and back cover have data-density="hard".
-- Pages: index 0 cover; 1..12 products in order; 13 back cover (14 total). Category i maps to page index 1 + 2*i (flip(1+2*i)).
+- Pages: index 0 cover; 1..16 products in Appendix A order; 17 back cover (18 total). Category buttons jump to the first product page for that category: indexes 1, 3, 7, 9, 13, and 16.
 - Label rules: index 0 "Cover"; last "Back cover"; otherwise "Pages {i+1}-{i+2}" (or "Page {i+1}" if the second page would be the back cover). Progress width = (i+1)/total*100%. Active category = floor((i-1)/2) for 0<i<total-1, none on cover/back cover. Update on the flip event.
 - Add button: capture-phase listeners for mousedown, touchstart and pointerdown call stopPropagation when the target is inside .add so the page does not flip; the click handler adds to cart.
 - Arrow Left/Right keys flip when focus is not in an input. Full screen toggles on the flipbook panel and calls flip.update() 150 ms after fullscreenchange.
@@ -158,7 +158,7 @@ STYLING
 Tokens and component CSS values are in Appendix C. Header is position:fixed pill. Safe-area insets are applied on :root and the header. Dark mode via prefers-color-scheme with :root:not([data-theme="light"]) and :root[data-theme="dark"] overrides. Respect prefers-reduced-motion by disabling animations/transitions and smooth scroll.
 
 TESTING
-Unit: cart reducer (add, qty, remove, persistence, corrupted storage), format, page label logic, checkout validation. Server (Vitest + Supertest, temp DB file): valid order is stored with correct totals; client-supplied prices are ignored; unknown product returns 422; validation errors return 400 with field messages; same Idempotency-Key returns the same order, same key with a different body returns 409; order and items roll back together on failure; order lookup needs the right token; rate limit returns 429; migrations are idempotent. Component: GlitchWord reduced-motion, CartDrawer interactions, CategoryTabs. E2E smoke (Playwright): load, shuffle visible, flip to category 3, add item, drawer shows it, reload keeps it, complete checkout against a test server with a temporary database file, see the order number, and confirm the cart is empty.
+Unit: cart reducer (add, qty, remove, persistence, corrupted storage), format, page label logic, checkout validation. Server (Vitest + Supertest, isolated in-memory order store and mocked Blob): totals, validation, idempotency, lookup authorization, rate limits, and private Blob persistence. Component: GlitchWord reduced-motion, CartDrawer interactions, CategoryTabs. E2E smoke (Playwright): load, shuffle visible, flip to category 3, add item, drawer shows it, reload keeps it, complete checkout against the local adapter with an in-memory order store, see the order number, and confirm the cart is empty.
 ```
 
 ---
@@ -178,7 +178,7 @@ Generate tasks from the plan, ordered by user story with [P] marks for paralleli
 **PROMPT**
 
 ```
-Check consistency between constitution, spec, plan and tasks. Specifically verify: exactly six categories with the Appendix A names; 12 products with Appendix A values; ten-word hero sequence ending in ELECTROMATE; flipbook page indexing and label rules; cart key "em-cart"; single h1; no remote images or third-party scripts; the server recomputes prices from its own catalogue and ignores client prices; orders and order_items are written in one transaction; the database file path is configurable and git-ignored; every user story has tasks and a test.
+Check consistency between constitution, spec, plan and tasks. Specifically verify: exactly six categories and sixteen products with Appendix A values; ten-word hero sequence ending in ELECTROMATE; flipbook page indexing and label rules; cart key "em-cart"; single h1; no remote images or third-party scripts; the server recomputes prices from its shared catalogue and ignores client prices; orders persist as private Blob records; every user story has tasks and a test.
 ```
 
 ---
@@ -188,7 +188,7 @@ Check consistency between constitution, spec, plan and tasks. Specifically verif
 **PROMPT**
 
 ```
-Implement all tasks. Match the original artifact visually and behaviourally using specs/APPENDIX.md. After implementation: run lint, typecheck, web unit tests, server API tests (temp DB file), `vite build`, and the Playwright smoke test including a real checkout; report Lighthouse scores for the built preview; list any deviations from the spec.
+Implement all tasks. Match the original artifact visually and behaviourally using specs/APPENDIX.md. After implementation: run lint, typecheck, web unit tests, server API tests (in-memory order store and mocked Blob), `vite build`, and the Playwright smoke test including checkout against the local adapter; report Lighthouse scores for the built preview; list any deviations from the spec.
 ```
 
 ---
@@ -198,26 +198,32 @@ Implement all tasks. Match the original artifact visually and behaviourally usin
 **Categories (index → name)**
 0 Servo Products · 1 Uninterruptible Power Supply (UPS) · 2 Constant Voltage Transformer (CVT) · 3 Voltage Stabilizer (Voltage Regulator) · 4 Batteries · 5 Data Center Power Solution (800V DC)
 
-**Products** (id, category, name, description, price INR, availability, art key)
+**Products** (16 items: id, category, name, description, price INR, availability, art key, image base)
 
-| id | cat | name | description | price | availability | art |
-|---|---|---|---|---|---|---|
-| 0 | 0 | Servo Motor 750W | Precise closed-loop motion control with a high-resolution encoder. | 420 | In stock | servo |
-| 1 | 0 | Servo Drive AC 400V | Compact drive with fast response for industrial automation. | 310 | In stock | servo |
-| 2 | 1 | Online UPS 1 kVA | Double-conversion backup that keeps sensitive devices clean and running. | 289 | In stock | ups |
-| 3 | 1 | Rack UPS 3 kVA | Rack-mount online UPS with hot-swappable batteries. | 749 | Only 5 left | ups |
-| 4 | 2 | CVT 1 kVA | Ferroresonant transformer that holds output steady through voltage swings. | 199 | In stock | cvt |
-| 5 | 2 | CVT 5 kVA | Heavy-duty constant voltage supply for labs and machinery. | 460 | In stock | cvt |
-| 6 | 3 | Voltage Stabilizer 2 kVA | Automatic regulation protects home appliances from surges and dips. | 149 | In stock | stab |
-| 7 | 3 | Voltage Regulator 10 kVA | Servo-controlled regulator for shops, clinics and small plants. | 520 | Only 3 left | stab |
-| 8 | 4 | Deep-Cycle Battery 12V 100Ah | Sealed maintenance-free battery for UPS and solar storage. | 169 | In stock | batt |
-| 9 | 4 | LiFePO4 Battery 48V | Long-life lithium pack with built-in battery management. | 890 | In stock | batt |
-| 10 | 5 | 800V DC Power Shelf | High-efficiency rack power for next-generation data center loads. | 12900 | Made to order | dc |
-| 11 | 5 | 800V DC Distribution Cabinet | Safe, scalable DC distribution for AI and cloud facilities. | 18500 | Made to order | dc |
+| id | cat | name | description | price | availability | art | image base |
+|---|---|---|---|---|---|---|---|
+| 0 | 0 | Servo Motor 750W | Precise voltage regulation protecting industrial equipment while improving efficiency and reducing energy costs.| 14420 | In stock | servo | SERVO/EM-3PSRV |
+| 1 | 0 | Servo Drive AC 400V | Automatic voltage correction ensures reliable equipment protection, stable performance, and reduced electricity consumption.| 5310 | In stock | servo | SERVO/EM-SRV5K |
+| 2 | 1 | Online UPS 600VA | Double-conversion backup that keeps sensitive devices clean and running. <br /><b>Specs:</b> Inbuilt AVR, voltage fluctuation protection, fast battery switching.| 1899 | In stock | ups | UPS/EM-I600 |
+| 3 | 1 | Rack UPS 800VA | Reliable uninterrupted power backup with AVR protection and fast battery transfer. <br /><b>Specs:</b> Fast sensing circuits for transfer energy.| 2149 | Only 11 left | ups | UPS/EM-I800 |
+| 4 | 1 | Rack UPS 1800VA | Rack-mount online UPS. <br /><b>Specs:</b> PWM technology ensures stable, regulated output voltage.| 2899 | Only 8 left | ups | UPS/EM-IB800 |
+| 5 | 1 | Rack UPS Battery Bundle | Rack-mount bundle UPS with hot-swappable batteries. | 3240 | In stock | ups | UPS/EM_BUNDLE |
+| 6 | 2 | CVT 1 kVA | Heavy-duty CVT stabilizers delivering consistent voltage, protection, and energy efficiency. <br /><b>Specs:</b> Ferro-resonant technology, overload protection - 1KVA. | 2199 | In stock | cvt | CVT/EM-CV500 |
+| 7 | 2 | CVT 300VA | Reliable constant voltage supply for labs and machinery. <br /><b>Specs:</b> power factor from 0.75 lag to 0.9% leadfrom 50 va to 5kva.| 1120 | In stock | cvt | CVT/EM-3CH |
+| 8 | 3 | Voltage Stabilizer 500VA | Reliable voltage regulation from surges and dips. <br /><b>Specs:</b> multi-phase input, copper winding, spike protection, high-voltage cutoff.| 849 | In stock | stab | STAB/EM-SL05 |
+| 9 | 3 | Voltage Regulator 1 kVA | Reliable voltage stabilization for sensitive appliances. <br /><b>Specs:</b> Hermetic-grade copper winding transformer.| 1580 | In stock | stab | STAB/EM-S4AL |
+| 10 | 3 | Voltage Regulator 2 kVA | Servo-controlled regulator for shops, clinics and small plants. <br /><b>Specs:</b> High-voltage cutoff protection.| 2150 | Only 3 left | stab | STAB/EM-S4AC-S5SP |
+| 11 | 3 | Voltage Regulator 700VA | Servo-controlled regulator for dedicated units. <br /><b>Specs:</b> Spike protection. Voltage rejection (Less than 2%).| 890 | Only 11 left | stab | STAB/EM-SL1-SL2 |
+| 12 | 4 | Deep-Cycle Battery B90 | Sealed, maintenance-free batteries for reliable UPS and solar backup. <br /><b>Specs:</b> Sealed, leak-resistant, Deep-cycle / standby options.| 7350 | In stock | batt | BATT/EM-B90 |
+| 13 | 4 | Tubular Battery B165 | Long-lasting tubular batteries for reliable inverter. <br /><b>Specs:</b> Tubular lead-acid, sealed, maintenance-free. | 11200 | In stock | batt | BATT/EM-BT165 |
+| 14 | 4 | Tubular Battery B180 | Long-lasting tubular batteries for higher performance. <br /><b>Specs:</b> Tubular lead-acid, sealed, maintenance-free. | 13500 | In stock | batt | BATT/EM-BT180 |
+| 15 | 5 | 800V DC Power Shelf | High-efficiency rack power for next-generation data center loads. | 150000 | Made to order | dc | — |
 
-Price format: `$` + en-US grouping + two decimals (e.g. $12,900.00). Availability dot is green only for exactly "In stock", otherwise amber.
+Price format: `₹` + en-US grouping + two decimals (e.g. ₹14,420.00). Availability dot is green only for exactly "In stock", otherwise amber. Render `<br />` as a line break and a `b`-tagged Specs label as React `<strong>` text; do not inject the description as raw HTML.
 
-**Product page layout (top to bottom):** category label (secondary blue, bold, small) → illustration panel (flex-grow, radius 18px, radial gradient white → #EAF4FA, art at 78% width) → product name (h3, obsidian, clamp 1rem–1.4rem) → description (clamp .72rem–.9rem) → row: price (bold, primary blue, clamp 1.1rem–1.5rem), availability, round 42px add button (primary blue, hover electric blue + scale 1.08) → page number (small, 60% opacity). Page number for product i is i + 2. Pages are white (#fff) with inset shadow `inset 0 0 40px rgba(40,99,143,.08)`; text colour stays #344454 even in dark mode.
+Responsive image contract: for image base `DIRECTORY/SKU`, render `/assets/images/products/DIRECTORY/SKU_512.jpg` as `src`; use `/assets/images/products/DIRECTORY/SKU_256.jpg 256w, /assets/images/products/DIRECTORY/SKU_512.jpg 512w` as `srcSet`; sizes are `(max-width: 640px) 72vw, (max-width: 1024px) 34vw, 260px`; width and height are 512; alt text is the product name. An em dash means `image` is null, so the product renders its vector art key instead (currently only the 800V DC Power Shelf).
+
+**Product page layout (top to bottom):** category label (secondary blue, bold, small) → media panel (flex-grow, radius 18px, radial gradient white → #EAF4FA; responsive image or fallback vector art at 86% width, full panel height, `object-fit: contain`) → product name (h3, obsidian, clamp 1rem–1.4rem) → description (clamp .72rem–.9rem) → row: price (bold, primary blue, clamp 1.1rem–1.5rem), availability, round 42px add button (primary blue, hover electric blue + scale 1.08) → page number (small, 60% opacity). Page number for product i is i + 2. Pages are white (#fff) with inset shadow `inset 0 0 40px rgba(40,99,143,.08)`; text colour stays #344454 even in dark mode.
 
 **Cover (hard page):** gradient 160deg #101820 → #28638F, logo at 80% width, h3 "Product Catalogue", text "Smart electronics for everyday happiness." (#cfe6f5).
 **Back cover (hard page):** same gradient; h3 "We Make Life Happier."; text "Thank you for browsing."
@@ -316,8 +322,8 @@ server-only `BLOB_READ_WRITE_TOKEN`. Existing SQLite files are neither read nor 
 ```json
 {
   "orderNumber": "EM-20261206-7KQ4M", "lookupToken": "(returned on create only)", "status": "placed", "currency": "INR",
-  "items": [ { "productId": 2, "name": "Online UPS 1 kVA", "unitPricepaise": 28900, "quantity": 1, "lineTotalpaise": 28900 } ],
-  "subtotalpaise": 28900, "shippingpaise": 0, "taxpaise": 0, "totalpaise": 28900, "createdAt": "2026-12-06T12:00:00.000Z"
+  "items": [ { "productId": 2, "name": "Online UPS 600VA", "unitPricePaise": 189900, "quantity": 1, "lineTotalPaise": 189900 } ],
+  "subtotalPaise": 189900, "shippingPaise": 0, "taxPaise": 0, "totalPaise": 189900, "createdAt": "2026-12-06T12:00:00.000Z"
 }
 ```
 
@@ -325,7 +331,7 @@ server-only `BLOB_READ_WRITE_TOKEN`. Existing SQLite files are neither read nor 
 - name 2-100 chars; email valid format, max 254, stored lowercase; phone 7-15 digits after removing spaces, dashes, brackets, with an optional leading +; addressLine1 3-120; addressLine2 0-120; city 2-80; state 2-80; postalCode 3-10 letters, digits, spaces or dashes; country 2-80; note 0-500.
 - items: 1-20 entries, productId an existing id, quantity integer 1-99, duplicate product ids rejected (client merges lines first).
 - `website` honeypot must be empty; if filled return 201 with a fake-looking success but store nothing.
-- Totals: line = unit x quantity; subtotal = sum of lines; tax = round(subtotal x TAX_RATE); total = subtotal + shipping + tax, all integer paise.
+- Totals: line = unit x quantity; subtotal = sum of lines; shipping = round(subtotal x SHIPPING_RATE); tax = round(subtotal x TAX_RATE); total = subtotal + shipping + tax, all integer paise.
 
 **Environment:** `PORT=3001`, `ALLOWED_ORIGIN=http://localhost:5173`, `SHIPPING_RATE=0`, `TAX_RATE=0`, `CURRENCY=INR`; private Blob credentials are supplied by the Vercel project connection.
 
@@ -335,7 +341,7 @@ server-only `BLOB_READ_WRITE_TOKEN`. Existing SQLite files are neither read nor 
 
 # Acceptance checklist
 
-- [ ] Six categories and 12 products exactly as Appendix A; ten-word hero sequence ending in ELECTROMATE.
+- [ ] Six categories and sixteen products exactly as Appendix A; ten-word hero sequence ending in ELECTROMATE.
 - [ ] Flipbook is the largest element: click, drag/swipe, arrows, arrow keys, page label, progress bar, fullscreen, category jump all work; add-to-cart never flips the page.
 - [ ] Cart: counter bump, green check, drawer quantity/remove/subtotal, Escape closes, focus returns, persists after reload, survives corrupted localStorage.
 - [ ] Checkout: form validates inline, order and line items are stored in one private Blob record, server totals ignore client prices, confirmation shows the order number, cart empties, retry after a failure creates no duplicate, honeypot and rate limit work.

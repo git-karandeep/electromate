@@ -1,10 +1,11 @@
 <!--
 Sync Impact Report
-- Version change: 2.0.0 → 3.0.0
-- Modified principles: VI Strict, Typed Technology Baseline (Blob storage); X Data Integrity and Persistence (canonical order records)
-- Added sections: Product, Data, and Technical Constraints; Delivery Workflow and Quality Gates
+- Version change: 3.0.0 → 4.0.0
+- Version bump rationale: MAJOR; replace the Express server requirement with Vercel functions.
+- Modified principles: VI Strict, Typed Technology Baseline (Vercel Node.js functions instead of Express)
+- Added sections: none
 - Removed sections: none
-- Follow-up TODOs: Existing SQLite history is intentionally not imported; Blob setup is required for production order writes.
+- Follow-up TODOs: Blob setup is required for production order writes; Vercel Firewall or a shared limiter is required for deployment-wide request limits.
 -->
 
 # Electromate Constitution
@@ -46,8 +47,9 @@ correct metadata, canonical URL, Open Graph data, robots directives, and sitemap
 The web application MUST use React 18, strict TypeScript, Vite, component-based reusable structure,
 plain CSS with design tokens, ESLint, Prettier, Vitest, React Testing Library, and one Playwright
 end-to-end smoke test. It MUST NOT add a UI framework dependency. The server MUST use Node.js 22.13+,
-strict TypeScript, Express, private Vercel Blob storage, Vitest, and Supertest. Shared domain data
-and validation types MUST be reusable by web and server code.
+strict TypeScript, root-level Vercel Node.js functions in `/api`, private Vercel Blob storage,
+Vitest, and Supertest. Shared domain data and validation types MUST be reusable by web and server
+code. Express MUST NOT be used; a native Node HTTP adapter MAY be used for local development.
 
 ### VII. Data-Driven Content
 All product, category, copy, contact, currency, and configuration data MUST live in typed data or
@@ -70,7 +72,7 @@ clarification before implementation so behavior remains reviewable and reproduci
 Each new order and all of its line items MUST be stored together in one canonical private Blob record.
 Order creation MUST be idempotent, retries MUST NOT create duplicate orders, and private order-number
 pointers MUST resolve to the canonical record. Money MUST be stored as integer minor units. The shared
-catalogue is the pricing authority; existing SQLite files MUST NOT be read or imported.
+catalogue is the pricing authority; legacy SQLite order history MUST NOT be migrated or read.
 
 ## Product, Data, and Technical Constraints
 
@@ -113,4 +115,4 @@ clarifications, wording corrections, and non-semantic refinements. Compliance MU
 specification analysis, implementation review, and release acceptance. Complexity beyond these rules
 requires explicit written justification in the relevant plan or review artifact.
 
-**Version**: 3.0.0 | **Ratified**: 2026-12-06 | **Last Amended**: 2026-12-22
+**Version**: 4.0.0 | **Ratified**: 2026-12-06 | **Last Amended**: 2026-12-22

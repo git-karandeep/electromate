@@ -80,8 +80,11 @@ describe('ProductPage', () => {
 
     expect(screen.getByText('Voltage Stabilizer (Voltage Regulator)')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Voltage Stabilizer 500VA' })).toBeInTheDocument();
-    expect(screen.getByText('Automatic regulation protects home appliances from surges and dips.')).toBeInTheDocument();
-    expect(screen.getByText('₹549.00')).toBeInTheDocument();
+    expect(document.querySelector('.product-page-inner > p')).toHaveTextContent('Reliable voltage regulation from surges and dips.');
+    expect(document.querySelector('.product-page-inner > p br')).toBeInTheDocument();
+    expect(screen.getByText('Specs:').tagName).toBe('STRONG');
+    expect(screen.getByText(/multi-phase input, copper winding, spike protection, high-voltage cutoff\./)).toBeInTheDocument();
+    expect(screen.getByText('₹849.00')).toBeInTheDocument();
     expect(screen.getByText('In stock')).toBeInTheDocument();
     expect(screen.getByText('10')).toBeInTheDocument();
     expect(document.querySelector('.product-art img, .product-art svg')).not.toBeNull();
@@ -96,7 +99,7 @@ describe('ProductPage', () => {
     expect(document.querySelector('.availability')).not.toHaveClass('limited');
 
     rerender(<ProductPage product={limited} />);
-    expect(screen.getByText('Only 5 left')).toBeInTheDocument();
+    expect(screen.getByText('Only 11 left')).toBeInTheDocument();
     expect(document.querySelector('.availability')).toHaveClass('limited');
 
     const stylesheet = fs.readFileSync(path.resolve(process.cwd(), 'src/styles/catalogue.css'), 'utf8');

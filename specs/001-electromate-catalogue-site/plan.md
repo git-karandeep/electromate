@@ -88,16 +88,20 @@ web/
 │   └── styles/
 └── tests/
 
+api/
+├── health.ts
+├── orders.ts
+└── orders/[orderNumber].ts
+
 server/
-├── migrations/001_init.sql
 ├── src/
 │   ├── app.ts
-│   ├── index.ts
-│   ├── db.ts
+│   ├── index.ts                 # local development adapter
+│   ├── orderStore.ts            # private Vercel Blob persistence
 │   ├── config.ts
 │   ├── routes/orders.ts
 │   └── lib/
-└── tests/
+└── tests/                       # isolated order-store and API tests
 
 e2e/
 └── checkout.spec.ts

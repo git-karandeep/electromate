@@ -63,12 +63,12 @@ Validation rules are defined in [data-model.md](../data-model.md). Client-suppli
   "status": "placed",
   "currency": "INR",
   "items": [
-    {"productId": 2, "name": "Online UPS 600VA", "unitPricePaise": 78900, "quantity": 1, "lineTotalPaise": 78900}
+    {"productId": 2, "name": "Online UPS 600VA", "unitPricePaise": 189900, "quantity": 1, "lineTotalPaise": 189900}
   ],
-  "subtotalPaise": 78900,
+  "subtotalPaise": 189900,
   "shippingPaise": 0,
   "taxPaise": 0,
-  "totalPaise": 78900,
+  "totalPaise": 189900,
   "createdAt": "2026-12-06T12:00:00.000Z"
 }
 ```

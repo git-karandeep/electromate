@@ -54,7 +54,7 @@ A visitor lands on a dark obsidian hero banner with glowing electric-blue circui
 
 ### User Story 3 - Browse products in the interactive flipbook (Priority: P1)
 
-A visitor browses the catalogue as a large magazine-style flipbook with a cover, six category spreads containing two products each, and a back cover. The visitor can turn pages by clicking or tapping a page edge, dragging or swiping, using previous/next controls, or using left and right arrow keys. Page numbering, a progress indicator, fullscreen viewing, and six category jump controls keep the visitor oriented.
+A visitor browses the catalogue as a large magazine-style flipbook with a cover, sixteen product pages grouped by category in authoritative Appendix A order, and a back cover. The visitor can turn pages by clicking or tapping a page edge, dragging or swiping, using previous/next controls, or using left and right arrow keys. Page numbering, a progress indicator, fullscreen viewing, and six category jump controls keep the visitor oriented.
 
 **Why this priority**: The flipbook is the centerpiece of the product experience and the primary way visitors discover what Electromate sells.
 
@@ -71,7 +71,7 @@ A visitor browses the catalogue as a large magazine-style flipbook with a cover,
 
 ### User Story 4 - Review product details and add items (Priority: P1)
 
-A visitor reading a product page sees its category, illustration, name, short description, price, availability, and a round add-to-cart action. Activating add-to-cart adds one unit without turning the page, briefly confirms the action with a green check state, and updates the header cart count.
+A visitor reading a product page sees its category, product image or fallback illustration, name, short description, price, availability, and a round add-to-cart action. Appendix emphasis such as the Specs label is rendered as bold text. Activating add-to-cart adds one unit without turning the page, briefly confirms the action with a green check state, and updates the header cart count.
 
 **Why this priority**: Product evaluation and add-to-cart are the essential shopping actions that convert browsing into purchase intent.
 
@@ -190,7 +190,7 @@ A visitor can use the complete experience on desktop, tablet, and mobile; in lig
 - **FR-013**: The catalogue MUST be an interactive magazine-style flipbook and MUST remain the centerpiece of the product experience.
 - **FR-014**: The flipbook MUST contain a cover, sixteen product pages grouped by the six categories in authoritative order, and a back cover.
 - **FR-015**: The catalogue MUST contain exactly these categories in this order: Servo Products; Uninterruptible Power Supply (UPS); Constant Voltage Transformer (CVT); Voltage Stabilizer (Voltage Regulator); Batteries; Data Center Power Solution (800V DC).
-- **FR-016**: The catalogue MUST contain exactly the sixteen authoritative products, names, descriptions, prices, availability labels, and illustrations from the reference data.
+- **FR-016**: The catalogue MUST contain exactly the sixteen authoritative products, names, descriptions, prices, availability labels, responsive images, and fallback illustrations from the reference data.
 - **FR-017**: Visitors MUST be able to turn catalogue pages by page-edge click or tap, drag or swipe, previous/next controls, and left/right arrow keys.
 - **FR-018**: The catalogue MUST display page numbering in the specified cover, spread, page, and back-cover format.
 - **FR-019**: The catalogue MUST display a progress indicator reflecting current browsing position.
@@ -198,7 +198,7 @@ A visitor can use the complete experience on desktop, tablet, and mobile; in lig
 - **FR-021**: Six category controls MUST jump directly to the first catalogue page in their corresponding category and expose the active category.
 - **FR-022**: On narrow screens, the catalogue MUST adapt to a single-page portrait browsing mode.
 - **FR-023**: If the interactive catalogue cannot load, the visitor MUST see the message "The catalogue could not load. Check your connection and refresh."
-- **FR-024**: Each product page MUST show category label, product illustration, name, short description, price, availability, and a round add-to-cart action.
+- **FR-024**: Each product page MUST show category label, product image or fallback illustration, name, short description, price, availability, and a round add-to-cart action.
 - **FR-025**: Product availability MUST use a green indicator only for exactly "In stock" and an amber indicator for limited-quantity or made-to-order states.
 - **FR-026**: Add-to-cart activation MUST add one unit without turning the catalogue page.
 - **FR-027**: Add-to-cart activation MUST show a brief green check confirmation for approximately 1.1 seconds and update the header cart count.
@@ -244,7 +244,7 @@ A visitor can use the complete experience on desktop, tablet, and mobile; in lig
 - **FR-067**: Social icons for Facebook, Instagram, X, and LinkedIn plus Privacy Policy and Terms links MUST use `#` placeholders until real URLs are supplied.
 - **FR-068**: A repeated Idempotency-Key with identical content MUST return the original order rather than create a duplicate; the same key with different content MUST be rejected as an idempotency conflict.
 - **FR-069**: The private lookup token MUST be returned only when an order is created and MUST NOT be exposed as reusable customer-account credentials.
-- **FR-070**: New orders MUST be persisted as private objects in the project's Vercel Blob store. The production project MUST be connected to a private store using Vercel OIDC or a server-only read-write token. Existing SQLite order history is out of scope and MUST NOT be imported or read by the application.
+- **FR-070**: New orders MUST be persisted as private objects in the project's Vercel Blob store. The production project MUST be connected to a private store using Vercel OIDC or a server-only read-write token. Legacy SQLite order history is out of scope and MUST NOT be migrated or read by the application.
 
 ### Key Entities *(include if feature involves data)*
 
