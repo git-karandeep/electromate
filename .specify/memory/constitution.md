@@ -1,10 +1,10 @@
 <!--
 Sync Impact Report
-- Version change: 1.0.0 → 2.0.0
-- Modified principles: VI Strict, Typed Technology Baseline (server runtime and SQLite driver)
+- Version change: 2.0.0 → 3.0.0
+- Modified principles: VI Strict, Typed Technology Baseline (Blob storage); X Data Integrity and Persistence (canonical order records)
 - Added sections: Product, Data, and Technical Constraints; Delivery Workflow and Quality Gates
 - Removed sections: none
-- Follow-up TODOs: none
+- Follow-up TODOs: Existing SQLite history is intentionally not imported; Blob setup is required for production order writes.
 -->
 
 # Electromate Constitution
@@ -46,7 +46,7 @@ correct metadata, canonical URL, Open Graph data, robots directives, and sitemap
 The web application MUST use React 18, strict TypeScript, Vite, component-based reusable structure,
 plain CSS with design tokens, ESLint, Prettier, Vitest, React Testing Library, and one Playwright
 end-to-end smoke test. It MUST NOT add a UI framework dependency. The server MUST use Node.js 22.13+,
-strict TypeScript, Express, SQLite through native `node:sqlite`, Vitest, and Supertest. Shared domain data
+strict TypeScript, Express, private Vercel Blob storage, Vitest, and Supertest. Shared domain data
 and validation types MUST be reusable by web and server code.
 
 ### VII. Data-Driven Content
@@ -66,11 +66,11 @@ Every implemented change MUST trace to an explicit specification requirement. Wo
 spec MUST NOT be added opportunistically. Ambiguity MUST be resolved through specification or
 clarification before implementation so behavior remains reviewable and reproducible.
 
-### X. Data Integrity and Transactional Persistence
-An order and all of its line items MUST be written atomically in one SQLite transaction. Money MUST
-be stored as integer minor units. Schema changes MUST ship as ordered SQL migrations. Order creation
-MUST be idempotent, retries MUST NOT create duplicate orders, and the database MUST remain the
-pricing and persistence authority.
+### X. Data Integrity and Blob Persistence
+Each new order and all of its line items MUST be stored together in one canonical private Blob record.
+Order creation MUST be idempotent, retries MUST NOT create duplicate orders, and private order-number
+pointers MUST resolve to the canonical record. Money MUST be stored as integer minor units. The shared
+catalogue is the pricing authority; existing SQLite files MUST NOT be read or imported.
 
 ## Product, Data, and Technical Constraints
 
@@ -80,8 +80,9 @@ authoritative reference data until real catalogue data replaces those placeholde
 prices are placeholder values until authoritative commercial data is supplied.
 
 Checkout MUST collect only the required customer details, apply identical client and server validation,
-send product identifiers and quantities rather than client-computed prices, and store orders in a
-configurable SQLite database file. Online payment processing, customer accounts, search results,
+send product identifiers and quantities rather than client-computed prices, and store new orders in the
+project's private Vercel Blob store. Production MUST connect a private store through Vercel OIDC or a
+server-only read-write token. Online payment processing, customer accounts, search results,
 admin screens, order email sending, and a CMS remain out of scope unless a future amendment explicitly
 adds them.
 
@@ -90,12 +91,12 @@ adds them.
 Implementation MUST proceed through specification, clarification, planning, task generation,
 consistency analysis, and then execution. Each user story MUST have implementation tasks and
 verification coverage. Required verification includes linting, strict type checking, web unit tests,
-server API tests against a temporary database, production build validation, an end-to-end checkout
+server API tests against an isolated order-store test double, production build validation, an end-to-end checkout
 smoke test, accessibility review, and Lighthouse measurement of the built preview.
 
 Releases MUST preserve dark mode, reduced-motion behavior, keyboard-only operation, exact logo use,
-single-`h1` document structure, local cart persistence, server-side pricing authority, transactional
-order persistence, configurable database location, and deployment behavior for `electromate.in`.
+single-`h1` document structure, local cart persistence, server-side pricing authority, canonical
+private Blob persistence, and deployment behavior for `electromate.in`.
 Any deviation from the specification MUST be documented explicitly before acceptance.
 
 ## Governance
@@ -112,4 +113,4 @@ clarifications, wording corrections, and non-semantic refinements. Compliance MU
 specification analysis, implementation review, and release acceptance. Complexity beyond these rules
 requires explicit written justification in the relevant plan or review artifact.
 
-**Version**: 2.0.0 | **Ratified**: 2026-12-06 | **Last Amended**: 2026-12-08
+**Version**: 3.0.0 | **Ratified**: 2026-12-06 | **Last Amended**: 2026-12-22

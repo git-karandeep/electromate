@@ -26,14 +26,15 @@ Default environment values:
 
 ```text
 PORT=3001
-DATABASE_FILE=./data/electromate.db
 ALLOWED_ORIGIN=http://localhost:5173
 SHIPPING_RATE=0
 TAX_RATE=0
 CURRENCY=INR
 ```
 
-`DATABASE_FILE` may be changed for the environment. Repository-local database files and their SQLite journal/WAL/SHM sidecar files must remain untracked; the root ignore rules cover the documented `*.db` default and sidecar patterns. If a custom path uses another extension, keep it outside the repository or add an equivalent local ignore rule before starting the server.
+Connect a private Vercel Blob store for the environment. On Vercel, use the project OIDC connection (`BLOB_STORE_ID` and `VERCEL_OIDC_TOKEN`) or a server-only `BLOB_READ_WRITE_TOKEN`. For local development, connect a development store and run `vercel env pull`; do not commit credentials.
+
+Only new orders are stored in Blob. Existing SQLite files are left untouched and are not read by the application.
 
 ## Development Run
 
@@ -65,7 +66,7 @@ Expected outcome:
 
 - Lint and strict TypeScript checks pass
 - Web unit/component tests pass
-- Server API tests pass against a temporary SQLite database
+- Server API tests pass against an isolated in-memory order store
 - Production build completes
 - Playwright checkout smoke test passes
 
@@ -113,4 +114,4 @@ npm run build
 npm start
 ```
 
-Expected outcome: one Node process serves `web/dist`, `/api/health`, order creation, and order lookup. In deployment, place the Node process behind the HTTPS reverse proxy for `https://electromate.in` and ensure `DATABASE_FILE` is on a persistent volume.
+Expected outcome: one Node process serves `web/dist`, `/api/health`, order creation, and order lookup. In deployment, connect a private Vercel Blob store to the Production project before enabling checkout; use Vercel OIDC or a server-only read-write token.

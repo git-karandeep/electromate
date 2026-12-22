@@ -5,8 +5,8 @@ Use this checklist after `speckit-implement` and before accepting the Electromat
 - [ ] Six categories and 16 products exactly as Appendix A; ten-word hero sequence ending in ELECTROMATE.
 - [ ] Flipbook is the largest element: click, drag/swipe, arrows, arrow keys, page label, progress bar, fullscreen, category jump all work; add-to-cart never flips the page.
 - [ ] Cart: counter bump, green check, drawer quantity/remove/subtotal, Escape closes, focus returns, persists after reload, survives corrupted localStorage.
-- [ ] Checkout: form validates inline, order is saved in the SQLite file (orders + order_items in one transaction), server totals ignore client prices, confirmation shows the order number, cart empties, retry after a failure creates no duplicate, honeypot and rate limit work.
-- [ ] DATABASE_FILE is configurable, git-ignored, created on first boot with migrations applied, and survives a server restart.
+- [ ] Checkout: form validates inline, order and all line items are persisted in a private Vercel Blob record, server totals ignore client prices, confirmation shows the order number, cart empties, retry after a failure creates no duplicate, honeypot and rate limit work.
+- [ ] Production Vercel project is connected to a private Blob store with OIDC or a server-only read-write token; new orders persist and can be retrieved through the API.
 - [ ] Logo unaltered everywhere (header, cover, footer); AVIF with PNG fallback; favicon set from logo.
 - [ ] Dark mode and reduced motion behave as specified; one h1; keyboard-only use is possible end to end.
 - [ ] No remote images or third-party scripts; Lighthouse targets from the constitution met; the production build is served with the API by the Node server (or a static host with /api proxied) at https://electromate.in with canonical, OG tags, robots.txt and sitemap.xml.
@@ -22,4 +22,9 @@ Use this checklist after `speckit-implement` and before accepting the Electromat
 - [x] **PASS** — Dark mode, reduced motion, exactly one `h1`, visible focus/focus management, and keyboard-only catalogue/cart/checkout operation are evidenced by `tokens.css`, `base.css`, `useReducedMotion.ts`, `GlitchWord.tsx`, passing keyboard/reduced-motion tests, and the checkout E2E test.
 - [ ] **PARTIAL** — Production/SEO: no remote product-image dependencies or third-party scripts were found; canonical, OG/Twitter metadata, and sitemap are present; `public/robots.txt` is clean and allows public crawling with the sitemap. Production build passes, and the compiled Node server smoke check returned 200 for `/`, `/api/health`, and `/robots.txt` with sixteen seeded products. **Local mobile Lighthouse is now verified**: Lighthouse 13.6.0 with Chromium 159 against the compiled production server produced valid simulated-mobile scores of Performance 95, 91, and 91 and Accessibility/Best Practices/SEO 100/100/100 in all three valid runs, meeting the constitution targets even at the lowest Performance score. The runner is flaky locally: alternate attempts intermittently lost the navigation trace with `NO_NAVSTART`, but failed attempts were not counted as scores. **The live `https://electromate.in` deployment remains unverified** because the fetch returned not found.
 - [x] **PASS — repository automated gates**: `npm test` passed 48/48 web tests, `npm run test:server` passed 12/12 server tests, `npm run test:e2e` passed 1/1, `npm run lint` passed, `npm run typecheck` passed, and `npm run build` passed. Lighthouse is not part of these repository gates; its status is recorded separately above.
+
+## Persistence update (2026-12-22)
+
+- [ ] Order persistence now uses private Vercel Blob JSON records with order-number pointers; API tests use an isolated in-memory store.
+- [ ] Connect the production private Blob store. New orders use Blob; existing SQLite files are not imported or read.
 

@@ -1,6 +1,6 @@
 # Electromate – Spec Kit + React (Vite) Build Prompt Pack
 
-Rebuilds the artifact **"Electromate – We Make Life Happier"** as a production React single-page application using **GitHub Spec Kit** (spec-driven development) and **Vite**, plus a small Node.js + **SQLite** server that turns the cart into persisted orders. Target: the live marketing site at **https://electromate.in**.
+Rebuilds the artifact **"Electromate – We Make Life Happier"** as a production React single-page application using **GitHub Spec Kit** (spec-driven development) and **Vite**, plus a small Node.js + Express server that stores new orders in private Vercel Blob. Target: the live marketing site at **https://electromate.in**.
 
 Run the steps in order. Each "PROMPT" block is pasted into your AI coding agent (Claude Code, Copilot, etc.) as the argument of the matching slash command. The appendices at the end are authoritative reference data. Save them into the repo before step 2.
 
@@ -11,8 +11,8 @@ Run the steps in order. Each "PROMPT" block is pasted into your AI coding agent 
 ```bash
 uvx --from git+https://github.com/github/spec-kit.git specify init electromate --ai claude
 cd electromate
-mkdir -p public/assets/images web server/data shared
-printf "server/data/*.db\nserver/data/*.db-*\n.env\n" >> .gitignore
+mkdir -p public/assets/images web server shared
+printf ".env\n" >> .gitignore
 ```
 
 Copy into `public/assets/images/`: the logo exports (`electromate-logo-256|512.avif|png|svg|jpg`). Save Appendices A–D below as `specs/APPENDIX.md`.
@@ -32,11 +32,11 @@ Principles:
 3. The interactive catalogue flipbook is the centrepiece; never replace it with a conventional product-card grid.
 4. Accessibility first (WCAG 2.2 AA): semantic HTML, keyboard operable, visible focus, ARIA where needed, respects prefers-reduced-motion and prefers-color-scheme.
 5. Performance: Lighthouse mobile >= 90 for Performance, >= 95 for Accessibility, Best Practices and SEO. Lazy-load the flipbook library, no remote image dependencies for product art, AVIF with PNG fallback for the logo.
-6. Tech standards: React 18 + TypeScript (strict) + Vite, component-based and reusable, no UI framework dependency, plain CSS (CSS variables + CSS Modules or a single tokens stylesheet), ESLint + Prettier, Vitest + React Testing Library for logic and key components, Playwright for one end-to-end smoke test. Server: Node.js 20 + TypeScript + Express with SQLite (better-sqlite3) in a single database file, Vitest + Supertest for API tests.
+6. Tech standards: React 18 + TypeScript (strict) + Vite, component-based and reusable, no UI framework dependency, plain CSS (CSS variables + CSS Modules or a single tokens stylesheet), ESLint + Prettier, Vitest + React Testing Library for logic and key components, Playwright for one end-to-end smoke test. Server: Node.js 22.13+ + TypeScript + Express with private Vercel Blob order storage, Vitest + Supertest for API tests.
 7. Data-driven: all product, category, copy and contact data lives in typed data/config modules so real catalogue data can replace placeholders without touching components.
 8. Privacy and security: no trackers, no third-party scripts except the flipbook library bundled via npm. The cart is local (localStorage, wrapped in try/catch) until checkout; orders are persisted server-side only. The server never trusts client prices or totals, validates all input, stores only the personal data needed to fulfil an order, never handles card data and never logs customer personal data.
 9. Spec-driven discipline: every change traces to a spec requirement; no feature outside the spec.
-10. Data integrity: an order and its line items are written atomically in one SQLite transaction; money is stored as integer minor units; schema changes ship as ordered SQL migrations.
+10. Data integrity: each new order and all line items are stored together in one canonical private Blob record; money is stored as integer minor units; order creation is idempotent and existing SQLite files are not read or imported.
 ```
 
 ---
@@ -62,7 +62,7 @@ USER STORIES
 6. Below the catalogue I see a horizontally scrollable Featured Categories row (six rounded cards with the category illustration and name). Choosing one scrolls to the catalogue and flips to that category.
 7. I see a "Why Electromate?" section with four cards: Quality Electronics, Smart Technology, Reliable Products, Customer Satisfaction (copy in Appendix C), a large brand statement "We Make Life Happier." and a dark footer with logo, quick links, contact placeholders, social icons, Privacy Policy, Terms and Conditions and copyright.
 
-8. As a shopper, when I press Checkout the drawer switches to a "Your details" form: full name, email, phone, address line 1, address line 2 (optional), city, state/region, postal code, country (default India) and an optional order note, beside an order summary (items, quantities, subtotal, shipping "Free", total). Fields are validated inline on blur and on submit with errors announced to screen readers. "Place order" sends only product ids and quantities (never prices) to the server, which prices the order from its own catalogue, saves the order and its line items in a SQLite database file and returns an order number (format EM-YYYYMMDD-XXXXX). I then see a confirmation with the order number, items, total, status "Placed" and the message "Electromate will contact you to arrange payment. No online payment is taken." My cart is emptied and my last order reference is remembered in this browser. If the server is unreachable or rejects the order I see a clear message, my cart and typed details are kept, and retrying never creates a duplicate order. Operators read orders directly from the SQLite file; no admin screen is in scope.
+8. As a shopper, when I press Checkout the drawer switches to a "Your details" form: full name, email, phone, address line 1, address line 2 (optional), city, state/region, postal code, country (default India) and an optional order note, beside an order summary (items, quantities, subtotal, shipping "Free", total). Fields are validated inline on blur and on submit with errors announced to screen readers. "Place order" sends only product ids and quantities (never prices) to the server, which prices the order from its own catalogue and stores the order and line items together in a private Vercel Blob record before returning an order number (format EM-YYYYMMDD-XXXXX). I then see a confirmation with the order number, items, total, status "Placed" and the message "Electromate will contact you to arrange payment. No online payment is taken." My cart is emptied and my last order reference is remembered in this browser. If the server is unreachable or rejects the order I see a clear message, my cart and typed details are kept, and retrying never creates a duplicate order. Existing SQLite files are not read or imported; no admin screen is in scope.
 
 CATEGORIES (exact names, in order)
 Servo Products; Uninterruptible Power Supply (UPS); Constant Voltage Transformer (CVT); Voltage Stabilizer (Voltage Regulator); Batteries; Data Center Power Solution (800V DC).
@@ -104,7 +104,7 @@ Ask me only about anything still ambiguous after applying these.
 **PROMPT**
 
 ```
-Technical plan. Stack: Vite 5 + React 18 + TypeScript (strict), plain CSS with CSS custom properties (no Tailwind/UI kit), `page-flip` npm package (St.PageFlip 2.0.x) for the flipbook, Vitest + React Testing Library, Playwright (one smoke test), ESLint + Prettier. Monorepo layout: `web/` (Vite SPA; every `src/` path below is inside `web/`), `server/` (Node.js 20 + Express + TypeScript + better-sqlite3 + zod + helmet + express-rate-limit; tests with Vitest + Supertest) and `shared/` (typed category/product data and order types imported by both; `data/categories.ts` and `data/products.ts` below live in `shared/` and are re-exported by `web/`). In production one Node process serves `web/dist` and `/api/*` behind an HTTPS reverse proxy (nginx or Caddy) at electromate.in; in development Vite proxies `/api` to http://localhost:3001.
+Technical plan. Stack: Vite 5 + React 18 + TypeScript (strict), plain CSS with CSS custom properties (no Tailwind/UI kit), `page-flip` npm package (St.PageFlip 2.0.x) for the flipbook, Vitest + React Testing Library, Playwright (one smoke test), ESLint + Prettier. Monorepo layout: `web/` (Vite SPA; every `src/` path below is inside `web/`), `server/` (Node.js 22.13+ + Express + TypeScript + `@vercel/blob` + zod + helmet + express-rate-limit; tests with Vitest + Supertest) and `shared/` (typed category/product data and order types imported by both; `data/categories.ts` and `data/products.ts` below live in `shared/` and are re-exported by `web/`). In production the server serves `web/dist` and `/api/*`; in development Vite proxies `/api` to http://localhost:3001.
 
 ARCHITECTURE
 src/
@@ -134,14 +134,13 @@ CHECKOUT FRONTEND
 - On submit send `{customer, note, items:[{productId, quantity}], website}` with header `Idempotency-Key` (crypto.randomUUID()). Keep the key in component state for the whole attempt so retries after a network error reuse it; create a new key after a success. While pending disable the button and show "Placing order...".
 - On 201 or 200: clear the cart, store `{orderNumber, lookupToken}` in localStorage key "em-last-order" (try/catch), show OrderConfirmation. On 400 map `fields` to inline errors. On 422, 429, 5xx or network failure show a role="alert" message and keep cart and typed details.
 
-SERVER (SQLite persistence)
-- `server/src/db.ts` opens the file at env DATABASE_FILE (default ./data/electromate.db), creating the folder if needed, and sets PRAGMA journal_mode=WAL, synchronous=NORMAL, foreign_keys=ON, busy_timeout=5000. `server/migrations/*.sql` are applied in order at boot and recorded in schema_migrations. `:memory:` or a temp file is used in tests.
-- On boot upsert the 12 products from `shared/products.ts` into the products table (price_RATE = price x 100) so the database is the pricing authority.
-- `server/src/routes/orders.ts`: validate with zod, look up every product id, recompute line and order totals in integer paise, then in ONE better-sqlite3 transaction insert the order and all order_items (snapshotting product name and unit price). Generate the order number and lookup token (Appendix E); retry order-number generation on a UNIQUE conflict up to 5 times. Store only the SHA-256 hash of the lookup token.
+SERVER (private Vercel Blob persistence)
+- `server/src/orderStore.ts` stores each complete order and its line items in one private JSON record keyed by a SHA-256 hash of the idempotency key. A second private object keyed by a SHA-256 hash of the order number points to the canonical record.
+- The shared `PRODUCTS` catalogue is the pricing authority. `server/src/routes/orders.ts` validates with zod, recomputes line and order totals in integer paise, snapshots product names and unit prices, and stores only the SHA-256 hash of the lookup token.
 - Endpoints, schema and validation are specified in Appendix E. Add helmet, same-origin CORS (ALLOWED_ORIGIN for dev), JSON body limit 20kb, express-rate-limit (10 order POSTs per hour per IP, 100 requests per 15 minutes overall), `trust proxy` via env, parameterised statements only, a central error handler that never leaks stack traces, and request logging that excludes bodies and personal data.
-- `server/src/app.ts` exports the Express app (for Supertest); `server/src/index.ts` starts it, serves `web/dist` with an SPA fallback for non-/api paths, and closes the database on SIGTERM/SIGINT.
+- `server/src/app.ts` exports the Express app (for Supertest); `server/src/index.ts` starts it and serves `web/dist` with an SPA fallback for non-/api paths.
 - Order notification hook: a `onOrderPlaced(order)` function that currently logs the order number only (no personal data); email or webhook sending can be added there later.
-- Operations notes in README: DATABASE_FILE must sit on a persistent volume, a nightly backup uses `sqlite3 file ".backup 'path'"` or `VACUUM INTO`, and `.env.example` lists PORT, DATABASE_FILE, ALLOWED_ORIGIN, SHIPPING_RATE, TAX_RATE, CURRENCY.
+- Connect a private Blob store to the production Vercel project through OIDC or a server-only `BLOB_READ_WRITE_TOKEN`. Existing SQLite files are not read or imported.
 
 FLIPBOOK IMPLEMENTATION (must match the original artifact)
 - Render all pages once into a container ref, then call `new PageFlip(el, opts)` and `loadFromHTML(nodes)`; PageFlip moves DOM nodes, so React must not re-render page children after init. Render page markup once (memoised, or via renderToStaticMarkup) and handle the add-to-cart buttons by event delegation on the container using data-id attributes, as the original did. Destroy the PageFlip instance in the effect cleanup (React StrictMode runs effects twice). Dynamic-import `page-flip` so it ships as a separate chunk.
@@ -169,7 +168,7 @@ Unit: cart reducer (add, qty, remove, persistence, corrupted storage), format, p
 **PROMPT**
 
 ```
-Generate tasks from the plan, ordered by user story with [P] marks for parallelizable work. Include: scaffold Vite + TS + lint/format/test tooling; tokens and base CSS; assets and index.html SEO; data modules from the Appendix; CartContext with tests; Header + mobile nav; Hero + GlitchWord with tests; Flipbook (library wiring, pages, controls, category tabs, fullscreen, keyboard, touch); CartDrawer; checkout form, order summary and confirmation UI; server scaffold, SQLite connection and migrations, product seeding, order API with validation, idempotency, rate limiting and tests; Featured Categories; Why Electromate; Brand statement; Footer; DoodleBackground; dark mode; reduced motion; accessibility pass; Lighthouse pass; Playwright smoke test; build and deploy notes for electromate.in.
+Generate tasks from the plan, ordered by user story with [P] marks for parallelizable work. Include: scaffold Vite + TS + lint/format/test tooling; tokens and base CSS; assets and index.html SEO; data modules from the Appendix; CartContext with tests; Header + mobile nav; Hero + GlitchWord with tests; Flipbook (library wiring, pages, controls, category tabs, fullscreen, keyboard, touch); CartDrawer; checkout form, order summary and confirmation UI; server scaffold, private Blob order store, order API with validation, idempotency, rate limiting and tests; Featured Categories; Why Electromate; Brand statement; Footer; DoodleBackground; dark mode; reduced motion; accessibility pass; Lighthouse pass; Playwright smoke test; build and deploy notes for electromate.in.
 ```
 
 ---
@@ -283,62 +282,13 @@ Featured-category cards use the art key of their first product (servo, ups, cvt,
 
 ---
 
-# Appendix E – Checkout, API and SQLite
+# Appendix E – Checkout, API and Blob Persistence
 
-**Migration `001_init.sql`**
-
-```sql
-CREATE TABLE schema_migrations (version TEXT PRIMARY KEY, applied_at TEXT NOT NULL);
-
-CREATE TABLE products (
-  id INTEGER PRIMARY KEY,
-  category_id INTEGER NOT NULL,
-  name TEXT NOT NULL,
-  description TEXT NOT NULL,
-  price_RATE INTEGER NOT NULL CHECK (price_RATE >= 0),
-  availability TEXT NOT NULL,
-  art_key TEXT NOT NULL
-);
-
-CREATE TABLE orders (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  order_number TEXT NOT NULL UNIQUE,
-  lookup_token_hash TEXT NOT NULL,
-  idempotency_key TEXT UNIQUE,
-  request_hash TEXT,
-  status TEXT NOT NULL DEFAULT 'placed' CHECK (status IN ('placed','confirmed','shipped','delivered','cancelled')),
-  currency TEXT NOT NULL DEFAULT 'INR',
-  subtotal_RATE INTEGER NOT NULL,
-  shipping_RATE INTEGER NOT NULL DEFAULT 0,
-  tax_RATE INTEGER NOT NULL DEFAULT 0,
-  total_RATE INTEGER NOT NULL,
-  customer_name TEXT NOT NULL,
-  customer_email TEXT NOT NULL,
-  customer_phone TEXT NOT NULL,
-  address_line1 TEXT NOT NULL,
-  address_line2 TEXT,
-  city TEXT NOT NULL,
-  state TEXT NOT NULL,
-  postal_code TEXT NOT NULL,
-  country TEXT NOT NULL,
-  note TEXT,
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
-);
-
-CREATE TABLE order_items (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
-  product_id INTEGER NOT NULL REFERENCES products(id),
-  product_name TEXT NOT NULL,
-  unit_price_RATE INTEGER NOT NULL,
-  quantity INTEGER NOT NULL CHECK (quantity BETWEEN 1 AND 99),
-  line_total_RATE INTEGER NOT NULL
-);
-
-CREATE INDEX idx_orders_created ON orders (created_at);
-CREATE INDEX idx_orders_email ON orders (customer_email);
-CREATE INDEX idx_items_order ON order_items (order_id);
-```
+Each new order is stored as one private JSON record at `records/<sha256(Idempotency-Key)>.json`.
+The record contains order/customer fields and its complete line-item array. A second private object at
+`orders/<sha256(orderNumber)>.json` points to the canonical record. The raw lookup token is never
+stored; only its SHA-256 hash is part of the record. Use Vercel OIDC for the connected store or a
+server-only `BLOB_READ_WRITE_TOKEN`. Existing SQLite files are neither read nor imported.
 
 **Order number:** `EM-YYYYMMDD-XXXXX` where XXXXX is 5 random characters from `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (no look-alikes), date in UTC. **Lookup token:** 32 random bytes, base64url, returned once; only its SHA-256 hash is stored. `request_hash` is the SHA-256 of the canonical request body, used to detect an Idempotency-Key reused with different content.
 
@@ -377,7 +327,7 @@ CREATE INDEX idx_items_order ON order_items (order_id);
 - `website` honeypot must be empty; if filled return 201 with a fake-looking success but store nothing.
 - Totals: line = unit x quantity; subtotal = sum of lines; tax = round(subtotal x TAX_RATE); total = subtotal + shipping + tax, all integer paise.
 
-**Environment (.env.example):** `PORT=3001`, `DATABASE_FILE=./data/electromate.db`, `ALLOWED_ORIGIN=http://localhost:5173`, `SHIPPING_RATE=0`, `TAX_RATE=0`, `CURRENCY=INR`.
+**Environment:** `PORT=3001`, `ALLOWED_ORIGIN=http://localhost:5173`, `SHIPPING_RATE=0`, `TAX_RATE=0`, `CURRENCY=INR`; private Blob credentials are supplied by the Vercel project connection.
 
 **Checkout UI copy:** details heading "Your details"; button "Place order" (pending: "Placing order..."); success heading "Thank you, your order is placed"; text "Order number {orderNumber}"; "Electromate will contact you to arrange payment. No online payment is taken."; button "Continue shopping". Error banner: "We could not place your order. Your cart is saved, please try again."
 
@@ -388,8 +338,8 @@ CREATE INDEX idx_items_order ON order_items (order_id);
 - [ ] Six categories and 12 products exactly as Appendix A; ten-word hero sequence ending in ELECTROMATE.
 - [ ] Flipbook is the largest element: click, drag/swipe, arrows, arrow keys, page label, progress bar, fullscreen, category jump all work; add-to-cart never flips the page.
 - [ ] Cart: counter bump, green check, drawer quantity/remove/subtotal, Escape closes, focus returns, persists after reload, survives corrupted localStorage.
-- [ ] Checkout: form validates inline, order is saved in the SQLite file (orders + order_items in one transaction), server totals ignore client prices, confirmation shows the order number, cart empties, retry after a failure creates no duplicate, honeypot and rate limit work.
-- [ ] DATABASE_FILE is configurable, git-ignored, created on first boot with migrations applied, and survives a server restart.
+- [ ] Checkout: form validates inline, order and line items are stored in one private Blob record, server totals ignore client prices, confirmation shows the order number, cart empties, retry after a failure creates no duplicate, honeypot and rate limit work.
+- [ ] Production Vercel project is connected to a private Blob store; new orders persist and can be retrieved after a server restart.
 - [ ] Logo unaltered everywhere (header, cover, footer); AVIF with PNG fallback; favicon set from logo.
 - [ ] Dark mode and reduced motion behave as specified; one h1; keyboard-only use is possible end to end.
 - [ ] No remote images or third-party scripts; Lighthouse targets from the constitution met; the production build is served with the API by the Node server (or a static host with /api proxied) at https://electromate.in with canonical, OG tags, robots.txt and sitemap.xml.

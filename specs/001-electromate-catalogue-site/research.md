@@ -19,9 +19,9 @@ No unresolved clarification items remain. The active specification, clarificatio
 **Rationale**: It supplies the required magazine page-turn physics, drag/swipe/edge interactions, hard covers, and stretch sizing. It is lazy-loaded and controlled through event delegation because it moves DOM nodes outside React's normal ownership.  
 **Alternatives considered**: Custom CSS transforms (rejected: high complexity and inferior interaction fidelity); product-card grid (rejected constitutionally).
 
-### Decision: Express + native `node:sqlite` + zod
-**Rationale**: Express provides a small API surface; `node:sqlite` supports synchronous transactional order writes and WAL operation without a third-party native database driver; zod enables shared client/server validation types.  
-**Alternatives considered**: In-memory storage (rejected: persistence required); heavier ORM (rejected: unnecessary for three ordered tables); better-sqlite3 (superseded: avoids an external native dependency but requires Node.js 22.13+ for unflagged use).
+### Decision: Express + private Vercel Blob + zod
+**Rationale**: Express provides a small API surface; private Blob objects persist orders across serverless instances without relying on ephemeral deployment filesystems; zod enables shared client/server validation types.
+**Alternatives considered**: In-memory storage (rejected: persistence required); SQLite files (rejected: production serverless filesystems are ephemeral); a relational database (not selected for this Blob-backed deployment).
 
 ### Decision: Shared catalogue, validation, and order types in `shared/`
 **Rationale**: Keeps Appendix A/E data authoritative and prevents client/server validation drift while preserving server pricing authority.  
@@ -60,7 +60,7 @@ No unresolved clarification items remain. The active specification, clarificatio
 **Alternatives considered**: Client-only disabling (rejected: network retries still duplicate); no conflict detection (rejected: unsafe key reuse).
 
 ### Decision: Lookup token returned once and stored only as SHA-256
-**Rationale**: Supports order re-reading without customer accounts while limiting the impact of database disclosure.  
+**Rationale**: Supports order re-reading without customer accounts while limiting the impact of private-store disclosure.
 **Alternatives considered**: Public order lookup by number alone (rejected: enumerable); customer accounts (out of scope).
 
 ### Decision: Honeypot automated submissions return fake success without persistence
@@ -77,9 +77,9 @@ No unresolved clarification items remain. The active specification, clarificatio
 **Rationale**: The API accepts customer personal data and must use defensive defaults even though the public surface is small.  
 **Alternatives considered**: Framework defaults only (rejected: insufficient explicit controls).
 
-### Decision: WAL mode, ordered migrations, and a persistent-volume operational note
-**Rationale**: SQLite can reliably support this low-write workload if the database file is persistent and backed up.  
-**Alternatives considered**: External database service (rejected: unnecessary initial complexity); memory-only storage (rejected: loses orders).
+### Decision: Private Blob objects with project-managed access
+**Rationale**: Each new canonical order is stored privately and addressed through private order/idempotency pointers; Vercel OIDC is preferred over a long-lived token. Existing SQLite order history is out of scope and is not imported.
+**Alternatives considered**: Public Blob objects (rejected: order records contain customer personal data); ephemeral local files (rejected: lose or fragment orders across deployments).
 
 ## Resolved Unknowns
 

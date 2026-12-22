@@ -244,7 +244,7 @@ A visitor can use the complete experience on desktop, tablet, and mobile; in lig
 - **FR-067**: Social icons for Facebook, Instagram, X, and LinkedIn plus Privacy Policy and Terms links MUST use `#` placeholders until real URLs are supplied.
 - **FR-068**: A repeated Idempotency-Key with identical content MUST return the original order rather than create a duplicate; the same key with different content MUST be rejected as an idempotency conflict.
 - **FR-069**: The private lookup token MUST be returned only when an order is created and MUST NOT be exposed as reusable customer-account credentials.
-- **FR-070**: The SQLite database file path MUST be configurable through `DATABASE_FILE`; generated database files and SQLite journal/WAL/SHM sidecar files MUST be excluded from version control, and repository-local custom database paths MUST remain untracked.
+- **FR-070**: New orders MUST be persisted as private objects in the project's Vercel Blob store. The production project MUST be connected to a private store using Vercel OIDC or a server-only read-write token. Existing SQLite order history is out of scope and MUST NOT be imported or read by the application.
 
 ### Key Entities *(include if feature involves data)*
 

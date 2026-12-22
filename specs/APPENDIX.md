@@ -97,62 +97,13 @@ Featured-category cards use the first product in each category. They render that
 
 ---
 
-# Appendix E – Checkout, API and SQLite
+# Appendix E – Checkout, API and Blob Persistence
 
-**Migration `001_init.sql`**
-
-```sql
-CREATE TABLE schema_migrations (version TEXT PRIMARY KEY, applied_at TEXT NOT NULL);
-
-CREATE TABLE products (
-  id INTEGER PRIMARY KEY,
-  category_id INTEGER NOT NULL,
-  name TEXT NOT NULL,
-  description TEXT NOT NULL,
-  price_paise INTEGER NOT NULL CHECK (price_paise >= 0),
-  availability TEXT NOT NULL,
-  art_key TEXT NOT NULL
-);
-
-CREATE TABLE orders (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  order_number TEXT NOT NULL UNIQUE,
-  lookup_token_hash TEXT NOT NULL,
-  idempotency_key TEXT UNIQUE,
-  request_hash TEXT,
-  status TEXT NOT NULL DEFAULT 'placed' CHECK (status IN ('placed','confirmed','shipped','delivered','cancelled')),
-  currency TEXT NOT NULL DEFAULT 'INR',
-  subtotal_paise INTEGER NOT NULL,
-  shipping_paise INTEGER NOT NULL DEFAULT 0,
-  tax_paise INTEGER NOT NULL DEFAULT 0,
-  total_paise INTEGER NOT NULL,
-  customer_name TEXT NOT NULL,
-  customer_email TEXT NOT NULL,
-  customer_phone TEXT NOT NULL,
-  address_line1 TEXT NOT NULL,
-  address_line2 TEXT,
-  city TEXT NOT NULL,
-  state TEXT NOT NULL,
-  postal_code TEXT NOT NULL,
-  country TEXT NOT NULL,
-  note TEXT,
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
-);
-
-CREATE TABLE order_items (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
-  product_id INTEGER NOT NULL REFERENCES products(id),
-  product_name TEXT NOT NULL,
-  unit_price_paise INTEGER NOT NULL,
-  quantity INTEGER NOT NULL CHECK (quantity BETWEEN 1 AND 99),
-  line_total_paise INTEGER NOT NULL
-);
-
-CREATE INDEX idx_orders_created ON orders (created_at);
-CREATE INDEX idx_orders_email ON orders (customer_email);
-CREATE INDEX idx_items_order ON order_items (order_id);
-```
+Each new order is stored as one private JSON record at `records/<sha256(Idempotency-Key)>.json`.
+The record contains order/customer fields and its complete line-item array. A second private object at
+`orders/<sha256(orderNumber)>.json` points to the canonical record. The raw lookup token is never
+stored; only its SHA-256 hash is part of the record. Use Vercel OIDC for the connected store or a
+server-only `BLOB_READ_WRITE_TOKEN`. Existing SQLite files are neither read nor imported.
 
 **Order number:** `EM-YYYYMMDD-XXXXX` where XXXXX is 5 random characters from `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (no look-alikes), date in UTC. **Lookup token:** 32 random bytes, base64url, returned once; only its SHA-256 hash is stored. `request_hash` is the SHA-256 of the canonical request body, used to detect an Idempotency-Key reused with different content.
 
@@ -191,6 +142,6 @@ CREATE INDEX idx_items_order ON order_items (order_id);
 - `website` honeypot must be empty; if filled return 201 with a fake-looking success but store nothing.
 - Totals: line = unit x quantity; subtotal = sum of lines; shipping = round(subtotal x SHIPPING_RATE); tax = round(subtotal x TAX_RATE); total = subtotal + shipping + tax, all integer paise.
 
-**Environment (.env.example):** `PORT=3001`, `DATABASE_FILE=./data/electromate.db`, `ALLOWED_ORIGIN=http://localhost:5173`, `SHIPPING_RATE=0`, `TAX_RATE=0`, `CURRENCY=INR`.
+**Environment:** `PORT=3001`, `ALLOWED_ORIGIN=http://localhost:5173`, `SHIPPING_RATE=0`, `TAX_RATE=0`, `CURRENCY=INR`; private Blob credentials are supplied by the Vercel project connection.
 
 **Checkout UI copy:** details heading "Your details"; button "Place order" (pending: "Placing order..."); success heading "Thank you, your order is placed"; text "Order number {orderNumber}"; "Electromate will contact you to arrange payment. No online payment is taken."; button "Continue shopping". Error banner: "We could not place your order. Your cart is saved, please try again."

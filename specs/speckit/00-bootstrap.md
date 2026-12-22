@@ -47,5 +47,5 @@ Use the actual files that are supplied for the project; not every format necessa
 
 - `specs/APPENDIX.md` exists.
 - Required logo assets are available under `public/assets/images/` or another documented authoritative asset location.
-- SQLite database files and `.env` are ignored by git.
+- Local environment files and storage credentials are ignored by git.
 - The Spec Kit skills are installed under `.devin/skills/`.

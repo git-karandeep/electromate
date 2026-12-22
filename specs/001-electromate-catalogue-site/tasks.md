@@ -8,7 +8,7 @@
 **Purpose**: Initialize the strict TypeScript monorepo and shared tooling.
 
 - [ ] T001 Scaffold the Vite React `web/`, Express `server/`, typed `shared/`, and Playwright `e2e/` project structure per `specs/001-electromate-catalogue-site/plan.md`
-- [ ] T002 Create root workspace scripts and dependency manifests with React 18, Vite 5, strict TypeScript, Express, native `node:sqlite`, zod, helmet, express-rate-limit, Vitest, React Testing Library, Supertest, and Playwright in `package.json`, `web/package.json`, `server/package.json`, and `shared/package.json`
+- [ ] T002 Create root workspace scripts and dependency manifests with React 18, Vite 5, strict TypeScript, Express, `@vercel/blob`, zod, helmet, express-rate-limit, Vitest, React Testing Library, Supertest, and Playwright in `package.json`, `web/package.json`, `server/package.json`, and `shared/package.json`
 - [ ] T003 [P] Configure strict TypeScript in `tsconfig.base.json`, `web/tsconfig.json`, `server/tsconfig.json`, and `shared/tsconfig.json`
 - [ ] T004 [P] Configure ESLint, Prettier, Vitest, React Testing Library, Supertest, and Playwright test tooling in `eslint.config.js`, `.prettierrc`, `.prettierignore`, `web/vitest.config.ts`, `server/vitest.config.ts`, `web/tests/setup.ts`, and `playwright.config.ts`
 - [ ] T005 [P] Copy supplied unaltered Electromate logo assets into `web/public/assets/images/` and create favicon, manifest, robots, sitemap, and Open Graph asset references in `web/public/`
@@ -28,12 +28,12 @@
 - [ ] T014 Create product illustration definitions and hidden SVG gradient support in `web/src/data/art.ts`
 - [ ] T015 Create cart reducer/provider with safe `em-cart` hydration/persistence, merge behavior, quantity bounds, count, and subtotal derivation in `web/src/context/CartContext.tsx`
 - [ ] T016 Create reusable reduced-motion, fullscreen, and focus-management hooks in `web/src/hooks/`
-- [ ] T017 Create SQLite migration `001_init.sql` exactly matching Appendix E in `server/migrations/001_init.sql`
-- [ ] T018 Implement database opening, pragmas, ordered migrations, and product upsert in `server/src/db.ts`
-- [ ] T019 Implement environment parsing for `PORT`, `DATABASE_FILE`, `ALLOWED_ORIGIN`, `SHIPPING_RATE`, `TAX_RATE`, and `CURRENCY` in `server/src/config.ts`
+- [X] T017 Implement private Blob order storage with canonical records and order-number pointers in `server/src/orderStore.ts`
+- [X] T018 Preserve idempotent order creation and lookup without a database dependency in `server/src/routes/orders.ts` and `server/tests/`
+- [X] T019 Document private Blob setup through Vercel OIDC or a server-only read-write token in `README.md` and `specs/001-electromate-catalogue-site/quickstart.md`
 - [ ] T020 Implement Express application shell with helmet, JSON limits, CORS, rate limits, safe error handling, health endpoint, static production serving, and non-personal request logging in `server/src/app.ts` and `server/src/index.ts`
 
-**Checkpoint**: Shared data, app shell, and database/API foundation are ready.
+**Checkpoint**: Shared data, app shell, and Blob/API foundation are ready.
 
 ## Phase 3: User Story 3 - Interactive Flipbook Catalogue (Priority: P1) 🎯 MVP
 
@@ -206,16 +206,16 @@
 **Purpose**: Final integration, operations, validation, and release readiness.
 
 - [ ] T070 Integrate all sections, providers, hidden SVG definitions, and drawer state in `web/src/App.tsx` and `web/src/main.tsx`
-- [ ] T071 Create environment defaults plus build and deployment notes for `https://electromate.in`, including Node static serving, HTTPS reverse proxy, persistent SQLite volume, backup/restore, and required environment variables in `.env.example`, `README.md`, and `docs/deployment.md`
+- [ ] T071 Create environment defaults plus build and deployment notes for `https://electromate.in`, including Node static serving, HTTPS reverse proxy, private Vercel Blob connection, and required environment variables in `.env.example`, `README.md`, and `docs/deployment.md`
 - [ ] T072 [P] Run lint, strict typecheck, web tests, server tests, and production builds using scripts defined in `package.json`, then fix all defects in affected source files
 - [ ] T073 [P] Run Playwright end-to-end checkout smoke validation in `e2e/checkout.spec.ts` according to `specs/001-electromate-catalogue-site/quickstart.md`
 - [ ] T074 Perform manual accessibility, dark-mode, reduced-motion, keyboard, and responsive validation according to `specs/001-electromate-catalogue-site/quickstart.md`
 - [ ] T075 Measure built-preview Lighthouse performance/accessibility/best-practices/SEO and document results plus any remediation in `README.md`
-- [X] T081 Add FR-070 database persistence ignore requirement coverage: verify `.gitignore` excludes generated SQLite database, journal, WAL, and SHM files; document custom `DATABASE_FILE` version-control handling in `specs/001-electromate-catalogue-site/quickstart.md`; ensure `.env` is untracked
+- [X] T081 Add FR-070 persistence coverage: verify new orders use the private Blob store, existing SQLite files are neither imported nor read, and storage credentials remain untracked
 - [X] T082 [P] Create authoritative catalogue-data conformance tests for exact category order and all sixteen product ids, category assignments, names, descriptions, INR prices, availability labels, artwork keys, and paise conversion in `web/tests/catalogueData.test.ts`
 - [X] T083 [P] Create flipbook initialization, input, and failure tests covering explicit mouse/touch page-turn configuration, swipe distance, keyboard arrows, previous/next controls, category jumps, fullscreen unsupported failure, and exact loading-failure copy in `web/tests/Flipbook.test.tsx`
 - [X] T084 [P] Extend server honeypot coverage in `server/tests/orders.test.ts` to prove fake-looking success shape and that neither orders nor order items are persisted
-- [X] T085 Migrate server persistence from `better-sqlite3` to native `node:sqlite` `DatabaseSync`, implement savepoint-backed transactions, remove external SQLite driver dependencies, require Node.js 22.13+, and verify rollback/idempotency in `server/src/db.ts`, `server/src/routes/orders.ts`, `server/tests/orders.test.ts`, package manifests, and active planning artifacts
+- [X] T085 Replace runtime SQLite persistence with private Vercel Blob records, preserve order idempotency and lookup, remove database drivers and schemas, and verify behavior in `server/src/orderStore.ts`, `server/src/routes/orders.ts`, server tests, package manifests, and active planning artifacts
 
 ## Dependencies & Execution Order
 

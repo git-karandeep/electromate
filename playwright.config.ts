@@ -9,13 +9,10 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: 'npm run dev -w server',
+      command: 'npm run e2e-server -w server',
       url: 'http://localhost:3001/api/health',
       reuseExistingServer: true,
       timeout: 30000,
-      env: {
-        DATABASE_FILE: './data/e2e-electromate.db',
-      },
     },
     {
       command: 'npm run preview -w web -- --host 127.0.0.1 --port 4173',

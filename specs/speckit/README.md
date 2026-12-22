@@ -4,7 +4,7 @@ These Markdown files split the source prompt pack at `specs/electromate-spec-kit
 
 ## Required reference data
 
-Before activating `speckit-specify`, ensure `specs/APPENDIX.md` exists. It contains the authoritative product data, hero behavior, design tokens, illustrations, checkout rules, API contract, SQLite schema, and validation rules.
+Before activating `speckit-specify`, ensure `specs/APPENDIX.md` exists. It contains the authoritative product data, hero behavior, design tokens, illustrations, checkout rules, API contract, private Blob persistence rules, and validation rules.
 
 The Electromate constitution has already been generated at `.specify/memory/constitution.md` from `01-constitution.md`.
 

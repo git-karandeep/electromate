@@ -20,10 +20,14 @@ Implement the Electromate catalogue site as a production React SPA with:
 The project is an npm workspaces monorepo with three packages:
 
 - **`web`** — React + Vite frontend SPA
-- **`server`** — Node/Express API with SQLite persistence (`node:sqlite`)
+- **`server`** — Node/Express API with private Vercel Blob order persistence
 - **`shared`** — shared types, validation schemas, and seed data used by both ends
 
 Development follows GitHub Spec Kit: the constitution, spec, plan, and tasks live under `specs/` and `.specify/`, and implementation proceeds via the `speckit-implement` skill (see `.devin/skills/speckit-implement`).
+
+Order records contain customer contact and delivery details, so the connected Vercel Blob store must be **private**. On Vercel, connect the store to the project’s Production environment and use Vercel OIDC (`BLOB_STORE_ID` and `VERCEL_OIDC_TOKEN`) or configure `BLOB_READ_WRITE_TOKEN` as a server-only environment variable. For local development, connect a development store and run `vercel env pull`; never commit storage credentials.
+
+Only orders created after this change are stored in Blob. Existing SQLite files are not imported or read by the application.
 
 ## Execution Steps
 
@@ -42,7 +46,7 @@ npm run dev
 
 `npm run dev` starts both processes concurrently:
 
-- **Server** — API at `http://localhost:3001` (serves `/api/*` endpoints backed by SQLite; schema in `server/migrations/001_init.sql`)
+- **Server** — API at `http://localhost:3001` (serves `/api/*` endpoints; orders persist to private Vercel Blob)
 - **Web** — Vite dev server at `http://localhost:5173` with hot module replacement
 
 Open `http://localhost:5173` in your browser. The frontend proxies API calls to the server during development.
@@ -63,9 +67,10 @@ npm run test:e2e     # Playwright end-to-end tests
 ## Going Live
 
 1. Run `npm run build` to produce production artifacts for `shared`, `web`, and `server`.
-2. Deploy `server/dist` plus the static frontend bundle from `web/dist` behind your host of choice.
-3. Start the server with `npm start` (or `node server/dist/index.js`) and serve the web build as static assets.
-4. Verify `public/robots.txt`, `public/sitemap.xml`, and `public/site.webmanifest` are reachable for SEO/PWA support.
+2. Connect a **private** Vercel Blob store to the project’s Production environment before deploying. Vercel OIDC is preferred; otherwise provide a server-only `BLOB_READ_WRITE_TOKEN`.
+3. Deploy `server/dist` plus the static frontend bundle from `web/dist` behind your host of choice.
+4. Start the server with `npm start` (or `node server/dist/index.js`) and serve the web build as static assets.
+5. Verify `public/robots.txt`, `public/sitemap.xml`, and `public/site.webmanifest` are reachable for SEO/PWA support.
 
 ## Quality Gates
 
@@ -83,8 +88,7 @@ Before merging or shipping, all gates must pass:
 electromate/
 ├── specs/001-electromate-catalogue-site/   # spec, plan, tasks, contracts, data model
 ├── shared/                                 # @electromate/shared — types, validation, data
-├── server/                                 # Express API + SQLite
-│   ├── migrations/001_init.sql             # database schema
+├── server/                                 # Express API + Vercel Blob order store
 │   ├── src/routes/                         # API route handlers
 │   └── tests/                              # server tests
 ├── web/                                    # React + Vite SPA

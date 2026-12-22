@@ -5,29 +5,24 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadConfig, type ServerConfig } from './config.js';
-import { openDatabase, type ElectromateDatabase } from './db.js';
+import { VercelBlobOrderStore, type OrderStore } from './orderStore.js';
 import { createOrdersRouter } from './routes/orders.js';
-import { asyncHandler } from './lib/asyncHandler.js';
 
 export interface AppOptions {
-  databaseFile?: string;
+  orderStore?: OrderStore;
   config?: Partial<ServerConfig>;
   enableRateLimit?: boolean;
 }
 
 export interface CreatedApp {
   app: Express;
-  db: ElectromateDatabase;
+  orderStore: OrderStore;
   config: ServerConfig;
 }
 
 export const createApp = (options: AppOptions = {}): CreatedApp => {
   const config: ServerConfig = { ...loadConfig(), ...options.config };
-  const db = openDatabase({
-    databaseFile: options.databaseFile || config.databaseFile,
-    databaseUrl: config.databaseUrl,
-    databaseAuthToken: config.databaseAuthToken,
-  });
+  const orderStore = options.orderStore ?? new VercelBlobOrderStore();
   const app = express();
 
   if (config.trustProxy) app.set('trust proxy', 1);
@@ -93,11 +88,10 @@ export const createApp = (options: AppOptions = {}): CreatedApp => {
     next();
   });
 
-  app.get('/api/health', asyncHandler(async (_req, res) => {
-    await db.execute('SELECT 1');
+  app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
-  }));
-  app.use('/api', createOrdersRouter(db, config));
+  });
+  app.use('/api', createOrdersRouter(orderStore, config));
 
   const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
   const webDist = path.resolve(currentDirectory, '../../web/dist');
@@ -126,5 +120,5 @@ export const createApp = (options: AppOptions = {}): CreatedApp => {
     res.status(500).json({ error: 'server_error' });
   });
 
-  return { app, db, config };
+  return { app, orderStore, config };
 };
