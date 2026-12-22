@@ -11,7 +11,8 @@
       "root": "web",
       "framework": "vite",
       "installCommand": "cd .. && npm ci",
-      "buildCommand": "cd .. && npm run build -w @electromate/shared && npm run build -w web"
+      "buildCommand": "cd .. && npm run build -w @electromate/shared && npm run build -w web",
+      "outputDirectory": "dist"
     }
   },
   "rewrites": [
