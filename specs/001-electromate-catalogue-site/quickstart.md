@@ -114,4 +114,4 @@ npm run build
 npm start
 ```
 
-Expected outcome: one Node process serves `web/dist`, `/api/health`, order creation, and order lookup. In deployment, connect a private Vercel Blob store to the Production project before enabling checkout; use Vercel OIDC or a server-only read-write token.
+Expected outcome: `npm start` serves `/api/health` and checkout endpoints through the local Node API adapter. Vercel deploys the app from `web/dist` and exposes each root `/api` file as a serverless function. In deployment, connect a private Vercel Blob store to the Production project before enabling checkout; use Vercel OIDC or a server-only read-write token.

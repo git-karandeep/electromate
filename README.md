@@ -20,7 +20,8 @@ Implement the Electromate catalogue site as a production React SPA with:
 The project is an npm workspaces monorepo with three packages:
 
 - **`web`** — React + Vite frontend SPA
-- **`server`** — Node/Express API with private Vercel Blob order persistence
+- **`api`** — Vercel Node.js serverless functions for the health and order endpoints
+- **`server`** — shared API logic and private Vercel Blob order persistence, plus a local Node HTTP development adapter
 - **`shared`** — shared types, validation schemas, and seed data used by both ends
 
 Development follows GitHub Spec Kit: the constitution, spec, plan, and tasks live under `specs/` and `.specify/`, and implementation proceeds via the `speckit-implement` skill (see `.devin/skills/speckit-implement`).
@@ -46,7 +47,7 @@ npm run dev
 
 `npm run dev` starts both processes concurrently:
 
-- **Server** — API at `http://localhost:3001` (serves `/api/*` endpoints; orders persist to private Vercel Blob)
+- **Server** — local API adapter at `http://localhost:3001` (serves the same handlers as the Vercel functions; orders persist to private Vercel Blob)
 - **Web** — Vite dev server at `http://localhost:5173` with hot module replacement
 
 Open `http://localhost:5173` in your browser. The frontend proxies API calls to the server during development.
@@ -55,7 +56,7 @@ Other useful commands:
 
 ```powershell
 npm run build        # production build of all workspaces
-npm start            # run the built server (node server/dist/index.js)
+npm start            # run the built local Node API adapter
 npm run lint         # ESLint across the repo
 npm run format       # Prettier write
 npm run typecheck    # tsc --noEmit in all workspaces
@@ -66,11 +67,12 @@ npm run test:e2e     # Playwright end-to-end tests
 
 ## Going Live
 
-1. Run `npm run build` to produce production artifacts for `shared`, `web`, and `server`.
+1. Import the repository root as the Vercel project root. Vercel builds the React app from `web/dist` and deploys the Node.js functions in root `/api`.
 2. Connect a **private** Vercel Blob store to the project’s Production environment before deploying. Vercel OIDC is preferred; otherwise provide a server-only `BLOB_READ_WRITE_TOKEN`.
-3. Deploy `server/dist` plus the static frontend bundle from `web/dist` behind your host of choice.
-4. Start the server with `npm start` (or `node server/dist/index.js`) and serve the web build as static assets.
-5. Verify `public/robots.txt`, `public/sitemap.xml`, and `public/site.webmanifest` are reachable for SEO/PWA support.
+3. Configure `ALLOWED_ORIGIN`, `TRUST_PROXY=true`, `SHIPPING_RATE`, `TAX_RATE`, and `CURRENCY` as needed in Vercel project environment variables.
+4. Verify `/api/health`, `public/robots.txt`, `public/sitemap.xml`, and `public/site.webmanifest` after deployment.
+
+The API's in-memory request throttles are per serverless function instance. For a deployment-wide rate limit, configure Vercel Firewall or another shared rate-limit service.
 
 ## Quality Gates
 
@@ -86,10 +88,11 @@ Before merging or shipping, all gates must pass:
 
 ```
 electromate/
+├── api/                                    # Vercel Node.js serverless function entrypoints
 ├── specs/001-electromate-catalogue-site/   # spec, plan, tasks, contracts, data model
 ├── shared/                                 # @electromate/shared — types, validation, data
-├── server/                                 # Express API + Vercel Blob order store
-│   ├── src/routes/                         # API route handlers
+├── server/                                 # Shared API logic + Vercel Blob order store
+│   ├── src/routes/                         # Serverless API route handlers
 │   └── tests/                              # server tests
 ├── web/                                    # React + Vite SPA
 │   ├── src/components/                     # UI components

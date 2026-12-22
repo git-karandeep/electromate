@@ -1,12 +1,8 @@
-import express, { type Express, type NextFunction, type Request, type Response } from 'express';
-import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
-import path from 'node:path';
-import fs from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import type { IncomingMessage, RequestListener, ServerResponse } from 'node:http';
 import { loadConfig, type ServerConfig } from './config.js';
 import { VercelBlobOrderStore, type OrderStore } from './orderStore.js';
-import { createOrdersRouter } from './routes/orders.js';
+import { createOrderLookupHandler, createOrdersHandler } from './routes/orders.js';
+import { HttpError, sendJson, type ApiHandler } from './lib/http.js';
 
 export interface AppOptions {
   orderStore?: OrderStore;
@@ -15,110 +11,143 @@ export interface AppOptions {
 }
 
 export interface CreatedApp {
-  app: Express;
+  app: RequestListener;
+  handlers: {
+    health: RequestListener;
+    orders: RequestListener;
+    order: RequestListener;
+  };
   orderStore: OrderStore;
   config: ServerConfig;
 }
 
+interface RateLimitEntry {
+  count: number;
+  resetAt: number;
+}
+
+const securityHeaders = (response: ServerResponse): void => {
+  response.setHeader('X-Content-Type-Options', 'nosniff');
+  response.setHeader('X-Frame-Options', 'DENY');
+  response.setHeader('Referrer-Policy', 'no-referrer');
+  response.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
+};
+
+const clientIp = (request: IncomingMessage, trustProxy: boolean): string => {
+  if (!trustProxy) return request.socket.remoteAddress || 'unknown';
+  const forwardedFor = request.headers['x-forwarded-for'];
+  if (typeof forwardedFor === 'string') return forwardedFor.split(',')[0]?.trim() || 'unknown';
+  if (Array.isArray(forwardedFor)) return forwardedFor[0]?.split(',')[0]?.trim() || 'unknown';
+  return request.socket.remoteAddress || 'unknown';
+};
+
+const withApiMiddleware =
+  (
+    handler: ApiHandler,
+    config: ServerConfig,
+    options: { enableRateLimit: boolean; orderPostLimit?: boolean },
+    rateLimits: Map<string, RateLimitEntry>,
+  ): RequestListener =>
+  (request, response) => {
+    securityHeaders(response);
+    const origin = request.headers.origin;
+    if (origin && origin === config.allowedOrigin) {
+      response.setHeader('Access-Control-Allow-Origin', origin);
+      response.setHeader('Vary', 'Origin');
+      response.setHeader('Access-Control-Allow-Headers', 'Content-Type, Idempotency-Key, X-Order-Token');
+      response.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    }
+
+    if (request.method === 'OPTIONS') {
+      response.statusCode = origin === config.allowedOrigin ? 204 : 403;
+      response.end();
+      return;
+    }
+
+    if (options.enableRateLimit) {
+      const now = Date.now();
+      for (const [key, entry] of rateLimits) {
+        if (entry.resetAt <= now) rateLimits.delete(key);
+      }
+
+      const ip = clientIp(request, config.trustProxy);
+      const limits = [
+        { key: `api:${ip}`, limit: 100, windowMs: 15 * 60 * 1000 },
+        ...(options.orderPostLimit && request.method === 'POST'
+          ? [{ key: `orders:${ip}`, limit: 10, windowMs: 60 * 60 * 1000 }]
+          : []),
+      ];
+      for (const limit of limits) {
+        const entry = rateLimits.get(limit.key) ?? { count: 0, resetAt: now + limit.windowMs };
+        entry.count += 1;
+        rateLimits.set(limit.key, entry);
+        response.setHeader('RateLimit-Limit', limit.limit);
+        response.setHeader('RateLimit-Remaining', Math.max(0, limit.limit - entry.count));
+        response.setHeader('RateLimit-Reset', Math.ceil((entry.resetAt - now) / 1000));
+        if (entry.count > limit.limit) {
+          sendJson(response, 429, { error: 'rate_limited' });
+          return;
+        }
+      }
+    }
+
+    response.on('finish', () => {
+      const pathname = new URL(request.url || '/', 'http://localhost').pathname;
+      console.info(`${request.method} ${pathname} ${response.statusCode}`);
+    });
+
+    void handler(request, response).catch((error: unknown) => {
+      if (error instanceof HttpError) {
+        sendJson(response, error.status, error.payload);
+        return;
+      }
+      console.error(error instanceof Error ? error.message : 'Unknown server error');
+      if (!response.headersSent) sendJson(response, 500, { error: 'server_error' });
+      else response.end();
+    });
+  };
+
+const healthHandler: ApiHandler = async (request, response) => {
+  if (request.method !== 'GET') {
+    response.setHeader('Allow', 'GET');
+    sendJson(response, 405, { error: 'method_not_allowed' });
+    return;
+  }
+  sendJson(response, 200, { status: 'ok' });
+};
+
 export const createApp = (options: AppOptions = {}): CreatedApp => {
   const config: ServerConfig = { ...loadConfig(), ...options.config };
   const orderStore = options.orderStore ?? new VercelBlobOrderStore();
-  const app = express();
+  const enableRateLimit = options.enableRateLimit !== false;
+  const rateLimits = new Map<string, RateLimitEntry>();
+  const handlers = {
+    health: withApiMiddleware(healthHandler, config, { enableRateLimit }, rateLimits),
+    orders: withApiMiddleware(
+      createOrdersHandler(orderStore, config),
+      config,
+      { enableRateLimit, orderPostLimit: true },
+      rateLimits,
+    ),
+    order: withApiMiddleware(createOrderLookupHandler(orderStore), config, { enableRateLimit }, rateLimits),
+  };
 
-  if (config.trustProxy) app.set('trust proxy', 1);
-  app.disable('x-powered-by');
-  app.use(
-    helmet({
-      contentSecurityPolicy: {
-        directives: {
-          defaultSrc: ["'self'"],
-          scriptSrc: ["'self'", "'unsafe-inline'"],
-          styleSrc: ["'self'", "'unsafe-inline'"],
-          imgSrc: ["'self'", 'data:'],
-          connectSrc: ["'self'"],
-          objectSrc: ["'none'"],
-          frameAncestors: ["'none'"],
-        },
-      },
-    }),
-  );
-  app.use(express.json({ limit: '20kb' }));
-
-  app.use((req, res, next) => {
-    const origin = req.header('Origin');
-    if (origin && origin === config.allowedOrigin) {
-      res.setHeader('Access-Control-Allow-Origin', origin);
-      res.setHeader('Vary', 'Origin');
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Idempotency-Key, X-Order-Token');
-      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    }
-    if (req.method === 'OPTIONS') {
-      res.sendStatus(origin === config.allowedOrigin ? 204 : 403);
+  const app: RequestListener = (request, response) => {
+    const pathname = new URL(request.url || '/', 'http://localhost').pathname;
+    if (pathname === '/api/health') {
+      handlers.health(request, response);
       return;
     }
-    next();
-  });
-
-  if (options.enableRateLimit !== false) {
-    app.use(
-      '/api',
-      rateLimit({
-        windowMs: 15 * 60 * 1000,
-        limit: 100,
-        standardHeaders: true,
-        legacyHeaders: false,
-      }),
-    );
-    app.use(
-      '/api/orders',
-      rateLimit({
-        windowMs: 60 * 60 * 1000,
-        limit: 10,
-        standardHeaders: true,
-        legacyHeaders: false,
-        skip: (req) => req.method !== 'POST',
-      }),
-    );
-  }
-
-  app.use((req, res, next) => {
-    res.on('finish', () => {
-      console.info(`${req.method} ${req.path} ${res.statusCode}`);
-    });
-    next();
-  });
-
-  app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok' });
-  });
-  app.use('/api', createOrdersRouter(orderStore, config));
-
-  const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
-  const webDist = path.resolve(currentDirectory, '../../web/dist');
-  if (fs.existsSync(webDist)) {
-    app.use(express.static(webDist, { index: 'index.html', maxAge: '1h' }));
-    app.get('*', (req, res, next) => {
-      if (req.path.startsWith('/api/')) {
-        next();
-        return;
-      }
-      res.sendFile(path.join(webDist, 'index.html'));
-    });
-  }
-
-  app.use('/api', (_req, res) => {
-    res.status(404).json({ error: 'not_found' });
-  });
-
-  app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
-    void _next;
-    if (error instanceof SyntaxError) {
-      res.status(400).json({ error: 'validation_error', fields: { body: 'Malformed JSON' } });
+    if (pathname === '/api/orders') {
+      handlers.orders(request, response);
       return;
     }
-    console.error(error instanceof Error ? error.message : 'Unknown server error');
-    res.status(500).json({ error: 'server_error' });
-  });
+    if (pathname.startsWith('/api/orders/')) {
+      handlers.order(request, response);
+      return;
+    }
+    sendJson(response, 404, { error: 'not_found' });
+  };
 
-  return { app, orderStore, config };
+  return { app, handlers, orderStore, config };
 };

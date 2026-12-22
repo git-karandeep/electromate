@@ -1,32 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "services": {
-    "server": {
-      "root": "server",
-      "framework": "node",
-      "installCommand": "cd .. && npm ci",
-      "buildCommand": "cd .. && npm run build -w @electromate/shared && npm run build -w server"
-    },
-    "web": {
-      "root": "web",
-      "framework": "vite",
-      "installCommand": "cd .. && npm ci",
-      "buildCommand": "cd .. && npm run build -w @electromate/shared && npm run build -w web",
-      "outputDirectory": "dist"
-    }
-  },
-  "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": {
-        "service": "server"
-      }
-    },
-    {
-      "source": "/(.*)",
-      "destination": {
-        "service": "web"
-      }
-    }
-  ]
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build -w @electromate/shared && npm run build -w web",
+  "outputDirectory": "web/dist"
 }

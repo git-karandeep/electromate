@@ -36,6 +36,23 @@ describe('orders API', () => {
   it('returns health status', async () => {
     const response = await request(created.app).get('/api/health').expect(200);
     expect(response.body).toEqual({ status: 'ok' });
+    expect(response.headers['x-content-type-options']).toBe('nosniff');
+  });
+
+  it('rejects malformed JSON and oversized order requests', async () => {
+    await request(created.app)
+      .post('/api/orders')
+      .set('Idempotency-Key', key())
+      .set('Content-Type', 'application/json')
+      .send('{')
+      .expect(400, { error: 'validation_error', fields: { body: 'Malformed JSON' } });
+
+    await request(created.app)
+      .post('/api/orders')
+      .set('Idempotency-Key', key())
+      .set('Content-Type', 'application/json')
+      .send(JSON.stringify({ website: 'a'.repeat(21 * 1024) }))
+      .expect(413, { error: 'payload_too_large' });
   });
 
   it('stores a valid order with authoritative integer-paise totals', async () => {
